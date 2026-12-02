@@ -16,7 +16,7 @@ start "2. HARNESS COPILOTO" cmd /k "EXECUTAR_HARNESS_COPILOTO.bat"
 timeout /t 2 /nobreak > nul
 
 echo 3. Whale Flow US Monitor...
-start "3. WHALE FLOW MONITOR" cmd /k "INICIAR_WHALE_NY_MONITOR.bat"
+start "3. WHALE FLOW MONITOR" cmd /k "python whale_ny_monitor.py --mode LIVE_CLIPBOARD --no-f8"
 timeout /t 2 /nobreak > nul
 
 echo 4. Servico Tecla F8...

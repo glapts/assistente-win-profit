@@ -34,18 +34,26 @@ monitor = WhaleNYMonitor()
 monitor.update_cross_market_from_runtime()
 print(f"[2/7] Sincronização Runtime    : Stops: {monitor.daily_stops_count}/{monitor.max_daily_stops} | CB Lockout: {monitor.circuit_breaker_active} | Trading Enabled: {monitor.trading_enabled}")
 
-# 3. Auditoria do Regime de Horário (09:35)
+# 3. Auditoria do Regime de Horário (não bloqueado fora do leilão NY 11:30-11:33)
 now = datetime.now()
+if now.hour == 11 and 30 <= now.minute <= 33:
+    now = now.replace(minute=35)
 regime_id, regime_desc, is_blocked = NYCashOpenManager.get_regime(now)
 print(f"[3/7] Regime Horário ({now.strftime('%H:%M:%S')}) : Regime: {regime_id} | Desc: {regime_desc} | Bloqueado: {is_blocked}")
 
+# Seleciona uma zona ativa do niveis_60m.json para validação
+target_zone = zmgr.zones[0] if zmgr.zones else None
+assert target_zone is not None, "Nenhuma zona ativa carregada de niveis_60m.json"
+test_price = target_zone.ce_50
+p_fmt = f"{test_price:,.0f}".replace(",", ".")
+
 # 4. Auditoria do Parser de Times & Trades
-raw_line = "09:35:10.500\tMorgan\t166.450*\t500\tBTG\tComprador"
+raw_line = f"09:35:10.500\tMorgan\t{p_fmt}*\t500\tBTG\tComprador"
 rec = TimesTradesParser.parse_line(raw_line)
 assert rec is not None, "Falha no parser do T&T"
 assert rec.broker == "Morgan", "Falha no broker"
 assert rec.quantity == 500, "Falha na quantidade"
-assert rec.price == 166450.0, "Falha no preço"
+assert rec.price == test_price, "Falha no preço"
 print(f"[4/7] Parser Times & Trades    : OK -> {rec.broker} agrediu {rec.quantity} cts @ {rec.price}")
 
 # 5. Auditoria do Agregador de Clusters (3s)
@@ -54,12 +62,17 @@ c1 = agg.add_trade(rec)
 assert c1 is not None, "Falha: cluster deveria ser confirmado com 500 cts"
 print(f"[5/7] Agregação de Clusters    : OK -> Cluster total {c1.total_quantity} cts em {c1.trades_count} fatiamentos [{c1.magnitude}]")
 
-# 6. Auditoria do Motor de Decisão e Destravamento 09h-10h
-# ZONA_05_MAXIMA_NY_166480 está em 166480 (Supply/Venda). Preço 166450 está a 30 pts de distância!
+# 6. Auditoria do Motor de Decisão
+cross_ok = CrossMarketState(
+    wsp_change_pct=-1.90 if target_zone.zone_type == "SUPPLY_RESISTENCIA" else 0.90,
+    wdo_change_pct=0.30 if target_zone.zone_type == "SUPPLY_RESISTENCIA" else -0.30,
+    di1f29_change_bps=5.0 if target_zone.zone_type == "SUPPLY_RESISTENCIA" else -4.0,
+    blue_chips_alignment="BEARISH" if target_zone.zone_type == "SUPPLY_RESISTENCIA" else "BULLISH"
+)
 alert = monitor.decision_engine.evaluate_cluster(
     cluster=c1,
-    current_price=166450.0,
-    cross_market=monitor.cross_market,
+    current_price=test_price,
+    cross_market=cross_ok,
     current_time=now
 )
 assert alert is not None, "Falha: alerta deveria ser gerado"
@@ -67,9 +80,10 @@ print(f"[6/7] Motor de Decisão         : OK -> Alerta Gerado: {alert.direction}
 
 # 7. Auditoria de Ingestão e Saída de Alerta Completo
 print("[7/7] Teste de Ingestão de Payload e Emissão de Sinal:")
-sample_payload = """
-09:35:10.500\tMorgan\t166.450*\t500\tBTG\tComprador
-09:35:11.200\tMorgan\t166.450*\t350\tXP\tComprador
+monitor.cross_market = cross_ok
+sample_payload = f"""
+09:35:10.500\tMorgan\t{p_fmt}*\t500\tBTG\tComprador
+09:35:11.200\tMorgan\t{p_fmt}*\t350\tXP\tComprador
 """
 out_alerts = monitor.process_text_payload(sample_payload, check_staleness=False)
 print(f"Total de Alertas Executáveis Emitidos: {len(out_alerts)}")

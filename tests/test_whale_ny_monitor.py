@@ -6,6 +6,9 @@ Valida todas as premissas da @ESPECIFICACAO_WHALE_FLOW_NY_1130.md
 ===============================================================================
 """
 
+import json
+import os
+import tempfile
 import unittest
 from datetime import datetime, timedelta, time as dtime
 
@@ -26,6 +29,50 @@ from whale_ny_monitor import (
 
 
 class TestWhaleNYMonitor(unittest.TestCase):
+
+    def setUp(self):
+        self._fixture_file = tempfile.NamedTemporaryFile("w", delete=False, suffix=".json", encoding="utf-8")
+        fixture_data = {
+            "versao_contrato": "2.0",
+            "ativo": "WINZ26",
+            "data_referencia": "2026-11-25",
+            "dealing_range": {
+                "topo_estrutural": 167000.0,
+                "fundo_estrutural": 164200.0,
+                "equilibrium_50": 165600.0
+            },
+            "zonas_fvg": [
+                {
+                    "id": "ZONA_01_IFVG_BASE_165700",
+                    "tipo_original": "BULLISH",
+                    "top": 165740.0,
+                    "ce_50": 165700.0,
+                    "bottom": 165660.0,
+                    "setup_primario": "INVERSION_BUY",
+                    "stop_sugerido_pts": 250.0,
+                    "alvo_sugerido_pts": 400.0,
+                    "status": "UNMITIGATED"
+                },
+                {
+                    "id": "ZONA_02_RESISTENCIA_165600",
+                    "tipo_original": "BEARISH",
+                    "top": 165630.0,
+                    "ce_50": 165600.0,
+                    "bottom": 165570.0,
+                    "setup_primario": "CONTINUATION_SELL",
+                    "stop_sugerido_pts": 250.0,
+                    "alvo_sugerido_pts": 400.0,
+                    "status": "UNMITIGATED"
+                }
+            ]
+        }
+        json.dump(fixture_data, self._fixture_file)
+        self._fixture_file.close()
+        self.fixture_zones_path = self._fixture_file.name
+
+    def tearDown(self):
+        if os.path.exists(self.fixture_zones_path):
+            os.remove(self.fixture_zones_path)
 
     def test_01_sanitization_price_with_asterisk(self):
         """Sanitização de preços com asterisco '*' e formatação brasileira de milhar."""
@@ -116,7 +163,7 @@ class TestWhaleNYMonitor(unittest.TestCase):
 
     def test_06_smc_proximity_and_decision_score(self):
         """Cálculo do Score de Assertividade na zona SMC de resistência (165.600)."""
-        zones_mgr = SMCZonesManager()
+        zones_mgr = SMCZonesManager(json_path=self.fixture_zones_path)
         engine = WhaleDecisionEngine(zones_mgr)
         cross = CrossMarketState(wsp_change_pct=-1.90, wdo_change_pct=0.30, di1f29_change_bps=5.0, blue_chips_alignment="BEARISH")
 
@@ -154,7 +201,7 @@ class TestWhaleNYMonitor(unittest.TestCase):
     def test_07_reverse_order_payload_chronological_processing(self):
         """Valida que ordens em ordem decrescente (mais recente no topo, padrão Profit) são ordenadas e disparam alerta."""
         from whale_ny_monitor import WhaleNYMonitor
-        monitor = WhaleNYMonitor(mode="LIVE_CLIPBOARD")
+        monitor = WhaleNYMonitor(mode="LIVE_CLIPBOARD", zones_json_path=self.fixture_zones_path)
         now = datetime(2026, 11, 25, 11, 33, 15)
 
         # Dados fatiados invertidos na resistência de 165.600
@@ -172,7 +219,7 @@ class TestWhaleNYMonitor(unittest.TestCase):
 
     def test_08_inversion_buy_at_165700(self):
         """Valida que a ZONA_01 (165.700 iFVG Base) é classificada como DEMAND_SUPORTE (LONG) para pullback."""
-        zones_mgr = SMCZonesManager()
+        zones_mgr = SMCZonesManager(json_path=self.fixture_zones_path)
         engine = WhaleDecisionEngine(zones_mgr)
         cross = CrossMarketState(wsp_change_pct=0.80, wdo_change_pct=-0.40, di1f29_change_bps=-3.0, blue_chips_alignment="BULLISH")
 

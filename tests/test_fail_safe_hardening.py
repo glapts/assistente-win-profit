@@ -98,10 +98,12 @@ class TestFailSafeHardening(unittest.TestCase):
 
     def test_gatekeeper_blocks_when_circuit_breaker_active(self):
         """Circuit Breaker ativo deve vetar imediatamente qualquer entrada."""
+        test_time = datetime(2026, 11, 21, 10, 15)
+        self.valid_runtime.timestamp = test_time.isoformat()
         self.valid_runtime.circuit_breaker.lockout_active = True
         gk = HarnessGatekeeper(dealing_range=self.dr, runtime_state=self.valid_runtime)
         allowed, reason = gk.evaluate_entry_permission(
-            current_time=datetime.now().replace(hour=10, minute=15),
+            current_time=test_time,
             current_price=169500.0,
             proposed_direction=TradingDirection.LONG
         )
@@ -110,11 +112,13 @@ class TestFailSafeHardening(unittest.TestCase):
 
     def test_gatekeeper_blocks_when_event_lockout(self):
         """Bloqueio de eventos macro (Payroll/FOMC) deve vetar operações."""
+        test_time = datetime(2026, 11, 21, 10, 15)
+        self.valid_runtime.timestamp = test_time.isoformat()
         self.valid_runtime.macro_regime.event_lockout = True
         self.valid_runtime.macro_regime.lockout_reason = "Payroll em divulgação"
         gk = HarnessGatekeeper(dealing_range=self.dr, runtime_state=self.valid_runtime)
         allowed, reason = gk.evaluate_entry_permission(
-            current_time=datetime.now().replace(hour=10, minute=15),
+            current_time=test_time,
             current_price=169500.0,
             proposed_direction=TradingDirection.LONG
         )
@@ -123,10 +127,12 @@ class TestFailSafeHardening(unittest.TestCase):
 
     def test_gatekeeper_enforces_direction_lockout(self):
         """Se o Orquestrador permitir apenas LONG, entradas SHORT devem ser vetadas."""
+        test_time = datetime(2026, 11, 21, 10, 15)
+        self.valid_runtime.timestamp = test_time.isoformat()
         self.valid_runtime.allowed_direction = TradingDirection.LONG_ONLY
         gk = HarnessGatekeeper(dealing_range=self.dr, runtime_state=self.valid_runtime)
         allowed, reason = gk.evaluate_entry_permission(
-            current_time=datetime.now().replace(hour=10, minute=15),
+            current_time=test_time,
             current_price=170500.0,
             proposed_direction=TradingDirection.SHORT
         )
@@ -429,6 +435,45 @@ class TestFailSafeHardening(unittest.TestCase):
         finally:
             if os.path.exists(state_file):
                 os.remove(state_file)
+
+    def test_orchestrator_respects_circuit_breaker_reset_on_disk(self):
+        """Reset em circuit_breaker.json deve desbloquear o Orquestrador em execução no próximo ciclo."""
+        import json
+        import shutil
+        tmp_dir = tempfile.mkdtemp()
+        try:
+            state_file = os.path.join(tmp_dir, "runtime_state.json")
+            cb_file = os.path.join(tmp_dir, "circuit_breaker.json")
+            now_t = datetime(2026, 11, 21, 10, 15)
+
+            with open(cb_file, "w", encoding="utf-8") as f:
+                json.dump({
+                    "daily_stops_count": 2,
+                    "max_daily_stops": 2,
+                    "lockout_active": True,
+                    "updated_at": now_t.isoformat()
+                }, f)
+
+            orc = Orchestrator(output_state_path=state_file)
+            s_locked = orc.run_cycle(now_t)
+            self.assertFalse(s_locked.trading_enabled)
+            self.assertTrue(s_locked.circuit_breaker.lockout_active)
+
+            # Simula reset via record_stop.py --reset em disco
+            with open(cb_file, "w", encoding="utf-8") as f:
+                json.dump({
+                    "daily_stops_count": 0,
+                    "max_daily_stops": 2,
+                    "lockout_active": False,
+                    "updated_at": now_t.isoformat()
+                }, f)
+
+            s_unlocked = orc.run_cycle(now_t + timedelta(seconds=10))
+            self.assertTrue(s_unlocked.trading_enabled)
+            self.assertFalse(s_unlocked.circuit_breaker.lockout_active)
+            self.assertEqual(s_unlocked.circuit_breaker.daily_stops_count, 0)
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":

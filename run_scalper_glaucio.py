@@ -129,7 +129,7 @@ def run_replay(target_date_str: str, file_path: str):
     print(f"{ANSI_CYAN}{'='*88}{ANSI_RESET}\n")
 
 
-def run_live(symbol: str, open_time_str: str = "09:03"):
+def run_live(symbol: str, open_time_str: str = "09:03", filter_trend: bool = True):
     """Executa ao vivo conectando-se ao Profit Pro via DDE com poller dedicado de baixa latência (< 50ms)."""
     from feeds.dde_feed import ProfitDDEFeed
 
@@ -141,16 +141,17 @@ def run_live(symbol: str, open_time_str: str = "09:03"):
     except Exception:
         parsed_open = dt_time(9, 3)
 
+    trend_mode_label = "ATIVO (Apenas a favor do dia)" if filter_trend else "LIVRE (Compras e Vendas permitidas)"
     print(f"\n{ANSI_GREEN}{'='*88}{ANSI_RESET}")
     print(f"{ANSI_BOLD}[ScalperGlaucio] - MODO LIVE ATIVO: NELOGICA PROFIT PRO (POLLER LEVE DEDICADO){ANSI_RESET}")
-    print(f"{ANSI_GREEN}Ativo: {symbol} | Gaps >= 5 pts | Alvo: +100 pts | Stop: -150 pts | Abertura: {parsed_open.strftime('%H:%M')}{ANSI_RESET}")
+    print(f"{ANSI_GREEN}Ativo: {symbol} | Gaps >= 5 pts | Alvo: +100 pts | Stop: -150 pts | Filtro Tendência: {trend_mode_label} | Abertura: {parsed_open.strftime('%H:%M')}{ANSI_RESET}")
     print(f"{ANSI_GREEN}{'='*88}{ANSI_RESET}\n")
 
     scalper = ScalperGlaucio(
         min_gap_pts=5.0,
         target_pts=100.0,
         stop_pts=150.0,
-        filter_trend=True,
+        filter_trend=filter_trend,
         beep_on_signal=True,
         on_signal_callback=save_signal_to_json,
         market_open_time=parsed_open
@@ -161,27 +162,41 @@ def run_live(symbol: str, open_time_str: str = "09:03"):
         market_open_time=parsed_open
     )
 
+    log_path = os.path.join(base_dir, "data", "scalper_live.log")
+    os.makedirs(os.path.dirname(log_path), exist_ok=True)
+    with open(log_path, "a", encoding="utf-8") as f:
+        f.write(f"\n--- SESSÃO INICIADA: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} ({symbol}) ---\n")
+
     def on_candle_event(candle):
-        tf = str(candle.timeframe).lower()
-        if tf in ("1", "1m"):
-            ts = getattr(candle, "open_time", getattr(candle, "close_time", datetime.now()))
-            sigs = scalper.on_candle_closed(
-                timestamp=ts,
-                open_price=candle.open,
-                high_price=candle.high,
-                low_price=candle.low,
-                close_price=candle.close,
-                volume=candle.volume
-            )
-            # Feedback visual em tempo real a cada virada de minuto (quando nenhum FVG novo for emitido)
-            if not sigs:
+        try:
+            tf = str(candle.timeframe).lower()
+            if tf in ("1", "1m"):
+                ts = getattr(candle, "open_time", getattr(candle, "close_time", datetime.now()))
+                sigs = scalper.on_candle_closed(
+                    timestamp=ts,
+                    open_price=candle.open,
+                    high_price=candle.high,
+                    low_price=candle.low,
+                    close_price=candle.close,
+                    volume=candle.volume
+                )
                 bar_num = scalper.candle_counter
                 time_str = ts.strftime("%H:%M")
                 c_fmt = f"{candle.close:,.0f}".replace(",", ".")
-                trend_col = ANSI_GREEN if scalper.trend_day == "ALTA" else ANSI_RED if scalper.trend_day == "BAIXA" else ANSI_YELLOW
-                bar_colored = f"{ANSI_YELLOW}{ANSI_BOLD}#{bar_num}{ANSI_RESET}"
-                print(f"[{time_str}] Barra {bar_colored} fechada em {c_fmt} | Tendência: {trend_col}{scalper.trend_day}{ANSI_RESET} | Monitorando microestrutura SMC...")
-                sys.stdout.flush()
+                log_line = f"[{time_str}] Barra #{bar_num} fechada em {c_fmt} (O:{candle.open:.0f} H:{candle.high:.0f} L:{candle.low:.0f}) | Tendência: {scalper.trend_day} | Sinais: {len(sigs)}"
+                try:
+                    with open(log_path, "a", encoding="utf-8") as f_log:
+                        f_log.write(log_line + "\n")
+                except Exception:
+                    pass
+
+                # Feedback visual em tempo real a cada virada de minuto (quando nenhum FVG novo for emitido)
+                if not sigs:
+                    trend_col = ANSI_GREEN if scalper.trend_day == "ALTA" else ANSI_RED if scalper.trend_day == "BAIXA" else ANSI_YELLOW
+                    bar_colored = f"{ANSI_YELLOW}{ANSI_BOLD}#{bar_num}{ANSI_RESET}"
+                    print(f"[{time_str}] Barra {bar_colored} fechada em {c_fmt} | Tendência: {trend_col}{scalper.trend_day}{ANSI_RESET} | Monitorando microestrutura SMC...", flush=True)
+        except Exception as e:
+            print(f"[ERRO ON_CANDLE] {e}", flush=True)
 
     feed.set_callbacks(on_candle=on_candle_event)
 
@@ -209,6 +224,7 @@ def main():
     parser.add_argument("--file", type=str, default="C:/Users/glaci/Downloads/1.imagens/winz26_ohlcv_atual.xlsx", help="Caminho do arquivo Excel")
     parser.add_argument("--symbol", type=str, default=None, help="Ticker do contrato (ex: WINZ26)")
     parser.add_argument("--open-time", type=str, default="09:03", help="Horário da primeira barra negociada pós-leilão (padrão 09:03)")
+    parser.add_argument("--no-filter-trend", action="store_true", help="Desativa o filtro de tendência do dia, permitindo compras e vendas em qualquer FVG")
 
     args = parser.parse_args()
     symbol = resolve_symbol(args.symbol)
@@ -216,7 +232,7 @@ def main():
     if args.replay or not args.live:
         run_replay(args.date, args.file)
     else:
-        run_live(symbol, args.open_time)
+        run_live(symbol, args.open_time, filter_trend=not args.no_filter_trend)
 
 
 if __name__ == "__main__":

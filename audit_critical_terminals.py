@@ -11,6 +11,8 @@ Testa ponta a ponta todos os 3 motores:
 import os
 import sys
 import json
+import tempfile
+import shutil
 from datetime import datetime, timedelta
 
 # Garante path
@@ -39,7 +41,14 @@ def run_critical_audit():
     print("       AUDITORIA CRÍTICA E RIGOROSA DE DISPARO: COMPRA & VENDA")
     print("=" * 80)
     now = datetime.now()
+    tmp_dir = tempfile.mkdtemp()
+    try:
+        _run_audit_body(now, tmp_dir)
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
+
+def _run_audit_body(now: datetime, tmp_dir: str):
     # -------------------------------------------------------------------------
     # TESTE 1: ORQUESTRADOR MULTI-AGENTE
     # -------------------------------------------------------------------------
@@ -47,7 +56,12 @@ def run_critical_audit():
     macro = MacroAgent()
     basket = BasketAgent()
     sentinel = SentinelAgent()
-    orch = Orchestrator(macro_agent=macro, basket_agent=basket, sentinel_agent=sentinel)
+    orch = Orchestrator(
+        macro_agent=macro,
+        basket_agent=basket,
+        sentinel_agent=sentinel,
+        output_state_path=os.path.join(tmp_dir, "runtime_state.json")
+    )
     
     st_neutral = orch.run_cycle(now)
     print(f"  • Ciclo Padrão (Neutro)     : trading_enabled={st_neutral.trading_enabled} | allowed_dir={st_neutral.allowed_direction.value} | conf={st_neutral.confidence_score*100:.0f}%")
@@ -61,6 +75,29 @@ def run_critical_audit():
     with open(niveis_path, "r", encoding="utf-8") as f:
         n_data = json.load(f)
     niveis = Niveis60mContract(**n_data)
+
+    # Seleciona dinamicamente uma zona ativa de COMPRA (Discount) e de VENDA (Premium)
+    from core.harness.contracts import ZoneType
+    active_buy_zone = next(
+        (
+            z for z in niveis.zonas_fvg
+            if z.status == ZoneStatus.UNMITIGATED
+            and z.tipo_original in (ZoneType.BULLISH, ZoneType.SWEEP_SSL)
+            and z.ce_50 < niveis.dealing_range.equilibrium_50
+        ),
+        None
+    )
+    active_sell_zone = next(
+        (
+            z for z in niveis.zonas_fvg
+            if z.status == ZoneStatus.UNMITIGATED
+            and z.tipo_original in (ZoneType.BEARISH, ZoneType.BREAKER)
+            and z.ce_50 > niveis.dealing_range.equilibrium_50
+        ),
+        None
+    )
+    if not active_buy_zone or not active_sell_zone:
+        raise AssertionError("Nenhuma zona ativa de COMPRA/VENDA encontrada em niveis_60m.json para auditoria.")
     
     # Prepara estado permitindo COMPRAS (LONG_ONLY ou BOTH)
     st_neutral.allowed_direction = TradingDirection.BOTH
@@ -70,11 +107,11 @@ def run_critical_audit():
         niveis_contract=niveis,
         runtime_state=st_neutral,
         mode=ExecutionMode.COPILOT,
+        signals_output_path=os.path.join(tmp_dir, "sinais_buy.json"),
         session_storage_path=None
     )
     
-    # Simula preço em 171.100 (ZONA_07_ROMPIMENTO_171K_171100 - DEMAND / DISCOUNT, Eq=171.650)
-    buy_price = 171100.0
+    buy_price = active_buy_zone.ce_50
     
     # Injeta volume de agressão vendedora (>= 100 contratos) que é absorvida passivamente pelos compradores
     harness_buy.on_trade(buy_price, 150, "SELL", now)
@@ -102,11 +139,11 @@ def run_critical_audit():
         niveis_contract=niveis,
         runtime_state=st_neutral,
         mode=ExecutionMode.COPILOT,
+        signals_output_path=os.path.join(tmp_dir, "sinais_sell.json"),
         session_storage_path=None
     )
     
-    # Simula preço em 173.850 (ZONA_01_TOPO_EXAUSTAO_173850 - SUPPLY / PREMIUM, Eq=171.650)
-    sell_price = 173850.0
+    sell_price = active_sell_zone.ce_50
     
     # Injeta volume de agressão compradora (>= 100 contratos) que é absorvida passivamente pelos vendedores
     harness_sell.on_trade(sell_price, 150, "BUY", now)
@@ -132,35 +169,38 @@ def run_critical_audit():
     print("\n[TESTE 4/4] AUDITORIA DO WHALE FLOW MONITOR (TAPE READING INSTITUCIONAL):")
     whale = WhaleNYMonitor()
     whale.update_cross_market_from_runtime()
-    
+    whale.circuit_breaker_active = False
+    whale.trading_enabled = True
+
+    def fmt_br(v: float) -> str:
+        return f"{v:,.0f}".replace(",", ".")
+
     # 4A: DISPARO DE VENDA (SHORT) POR EXAUSTÃO NO TOPO
-    # Morgan agride 500 cts em 173.850 (ZONA_01_TOPO_EXAUSTAO_173850 - Resistência/Venda)
-    tape_short = f"{now.strftime('%H:%M:%S')}.100\tMorgan\t173.850*\t500\tBTG\tComprador\n"
+    tape_short = f"{now.strftime('%H:%M:%S')}.100\tMorgan\t{fmt_br(sell_price)}*\t500\tBTG\tComprador\n"
     alerts_whale_short = whale.process_text_payload(tape_short, check_staleness=False)
     
     assert len(alerts_whale_short) > 0, "ERRO CRÍTICO: Whale Monitor NÃO emitiu alerta de VENDA institucional!"
     al_short = alerts_whale_short[0]
     assert al_short.direction == "SHORT", f"Direção esperada SHORT, obtida: {al_short.direction}"
     assert al_short.score >= 80, f"Score abaixo do limiar institucional: {al_short.score}"
-    assert al_short.stop_loss == (173850.0 + 250.0), f"Stop de venda incorreto: {al_short.stop_loss}"
-    assert al_short.take_profit == (173850.0 - 400.0), f"Alvo de venda incorreto: {al_short.take_profit}"
+    assert al_short.stop_loss == (sell_price + 250.0), f"Stop de venda incorreto: {al_short.stop_loss}"
+    assert al_short.take_profit == (sell_price - 400.0), f"Alvo de venda incorreto: {al_short.take_profit}"
     
     print(f"  ✅ WHALE FLOW: ALERTA INSTITUCIONAL DE VENDA (SHORT) CONFIRMADO!")
     print(f"     -> Corretora: {al_short.broker} ({al_short.tier}) | Lote: {al_short.quantity} cts [{al_short.magnitude}]")
     print(f"     -> Entrada: {al_short.entry_price:.0f} | Stop: {al_short.stop_loss:.0f} | Alvo: {al_short.take_profit:.0f} | Score: {al_short.score}/100")
 
     # 4B: DISPARO DE COMPRA (LONG) POR ABSORÇÃO NO FUNDO
-    # Morgan agride 600 cts na Venda em 171.100 (ZONA_07_ROMPIMENTO_171K_171100 - Suporte/Compra)
     whale.decision_engine.recent_alerts.clear() # Limpa cooldown para o teste
-    tape_long = f"{now.strftime('%H:%M:%S')}.800\tIdeal\t171.100*\t600\tMorgan\tVendedor\n"
+    tape_long = f"{now.strftime('%H:%M:%S')}.800\tIdeal\t{fmt_br(buy_price)}*\t600\tMorgan\tVendedor\n"
     alerts_whale_long = whale.process_text_payload(tape_long, check_staleness=False)
     
     assert len(alerts_whale_long) > 0, "ERRO CRÍTICO: Whale Monitor NÃO emitiu alerta de COMPRA institucional!"
     al_long = alerts_whale_long[0]
     assert al_long.direction == "LONG", f"Direção esperada LONG, obtida: {al_long.direction}"
     assert al_long.score >= 80, f"Score abaixo do limiar institucional: {al_long.score}"
-    assert al_long.stop_loss == (171100.0 - 250.0), f"Stop de compra incorreto: {al_long.stop_loss}"
-    assert al_long.take_profit == (171100.0 + 400.0), f"Alvo de compra incorreto: {al_long.take_profit}"
+    assert al_long.stop_loss == (buy_price - 250.0), f"Stop de compra incorreto: {al_long.stop_loss}"
+    assert al_long.take_profit == (buy_price + 400.0), f"Alvo de compra incorreto: {al_long.take_profit}"
     
     print(f"  ✅ WHALE FLOW: ALERTA INSTITUCIONAL DE COMPRA (LONG) CONFIRMADO!")
     print(f"     -> Corretora: {al_long.broker} ({al_long.tier}) | Lote: {al_long.quantity} cts [{al_long.magnitude}]")

@@ -9,6 +9,16 @@ import ctypes
 import winsound
 
 def main():
+    kernel32 = ctypes.windll.kernel32
+    mutex_handle = kernel32.CreateMutexW(None, False, "Local\\AssistenteWIN_F8_Hotkey")
+    if mutex_handle and kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
+        kernel32.CloseHandle(mutex_handle)
+        print("=" * 65)
+        print("⚠️  SERVIÇO DA TECLA F8 JÁ ESTÁ ATIVO EM OUTRO TERMINAL.")
+        print("    Encerrando esta instância duplicada para evitar duplo Ctrl+C.")
+        print("=" * 65)
+        return
+
     print("=" * 65)
     print("🚀 SERVIÇO GLOBAL DA TECLA F8 — CÓPIA AUTOMÁTICA DO TIMES & TRADES")
     print("=" * 65)

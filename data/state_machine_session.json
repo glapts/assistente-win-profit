@@ -1,0 +1,299 @@
+{
+  "updated_at": "2026-12-01T12:46:11.395929",
+  "zones": {
+    "ZONA_00_ROMPIMENTO_MAXIMA_174000": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_01_TOPO_EXAUSTAO_173850": {
+      "status": "STANDBY_DEEP_PULLBACK",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_02_RESISTENCIA_FVG_173450": {
+      "status": "STANDBY_DEEP_PULLBACK",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_03_ROMPIMENTO_PULLBACK_173050": {
+      "status": "STANDBY_DEEP_PULLBACK",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_04_ROMPIMENTO_IFVG_172650": {
+      "status": "STANDBY_DEEP_PULLBACK",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_05_ROMPIMENTO_172K_172150": {
+      "status": "STANDBY_DEEP_PULLBACK",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_06_EQUILIBRIO_50_171650": {
+      "status": "STANDBY_DEEP_PULLBACK",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_07_ROMPIMENTO_171K_171100": {
+      "status": "STANDBY_DEEP_PULLBACK",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_08_SUPORTE_170450": {
+      "status": "STANDBY_DEEP_PULLBACK",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_09_ABERTURA_PREGAO_169800": {
+      "status": "STANDBY_DEEP_PULLBACK",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_10_SWEEP_MINIMA_169300": {
+      "status": "STANDBY_DEEP_PULLBACK",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_11_BREAKDOWN_FUNDO_169000": {
+      "status": "STANDBY_DEEP_PULLBACK",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_SR_FLIP_SUPORTE_174000": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_EXPANSAO_FVG_DISCOUNT_177313": {
+      "status": "EXHAUSTED",
+      "touch_count": 3,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_EXAUSTAO_NOVA_MAXIMA_183465": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_ROMPIMENTO_185750": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_EXAUSTAO_185650": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_ROMPIMENTO_184800": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_EXAUSTAO_184700": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_ROMPIMENTO_183000": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_EXAUSTAO_182900": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_ROMPIMENTO_181950": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_EXAUSTAO_181800": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_ROMPIMENTO_180900": {
+      "status": "UNMITIGATED",
+      "touch_count": 1,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_REJEICAO_180750": {
+      "status": "TESTING_CONTINUATION",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_ROMPIMENTO_EQ_179950": {
+      "status": "UNMITIGATED",
+      "touch_count": 2,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_REJEICAO_EQ_179800": {
+      "status": "TESTING_CONTINUATION",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_SUPORTE_178650": {
+      "status": "UNMITIGATED",
+      "touch_count": 1,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_BREAKDOWN_178500": {
+      "status": "UNMITIGATED",
+      "touch_count": 1,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_SUPORTE_177400": {
+      "status": "EXHAUSTED",
+      "touch_count": 3,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_BREAKDOWN_177200": {
+      "status": "TESTING_CONTINUATION",
+      "touch_count": 2,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_SUPORTE_176700": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_BREAKDOWN_176550": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_SUPORTE_175450": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_BREAKDOWN_175350": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_SUPORTE_175050": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_BREAKDOWN_174950": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_SUPORTE_174500": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_BREAKDOWN_174350": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_SUPORTE_174100": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_SUPORTE_173500": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    },
+    "ZONA_BREAKDOWN_173400": {
+      "status": "UNMITIGATED",
+      "touch_count": 0,
+      "max_touches": 3,
+      "cooldown_until": null,
+      "max_clearance_reached": 0.0
+    }
+  }
+}

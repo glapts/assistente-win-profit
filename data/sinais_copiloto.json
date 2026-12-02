@@ -1,21 +1,21 @@
 [
   {
-    "id": "SIG_0BFB97DA",
-    "timestamp": "2026-11-21T10:20:00",
+    "id": "SIG_1F1098E8",
+    "timestamp": "2026-11-25T14:00:00",
     "ativo": "WINZ26",
     "direction": "LONG",
-    "entry_price": 170100.0,
-    "stop_loss": 169850.0,
-    "take_profit": 170500.0,
+    "entry_price": 167350.0,
+    "stop_loss": 167100.0,
+    "take_profit": 167750.0,
     "risk_points": 250.0,
     "gain_points": 400.0,
     "rr_ratio": 1.6,
-    "zone_id": "FVG_60M_10_SWEEP_170100",
-    "setup_name": "CONTINUIDADE FVG (FVG_60M_10_SWEEP_170100)",
-    "regime": "DISCOUNT",
-    "confidence_score": 0.77,
+    "zone_id": "ZONA_01_TOPO_ROMPIMENTO",
+    "setup_name": "CONTINUIDADE FVG (ZONA_01_TOPO_ROMPIMENTO)",
+    "regime": "PREMIUM",
+    "confidence_score": 0.85,
     "execution_mode": "COPILOT",
-    "institutional_volume_detected": 120,
-    "explanation": "Entrada de LONG em 170100. Regime: DISCOUNT (50% Eq: 171205). Absorção de 120 contratos confirmada na defesa."
+    "institutional_volume_detected": 200,
+    "explanation": "Entrada de LONG em 167350. Regime: PREMIUM (50% Eq: 166000). Absorção de 200 contratos confirmada na defesa."
   }
 ]

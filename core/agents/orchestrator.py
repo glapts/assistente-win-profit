@@ -46,9 +46,25 @@ class Orchestrator:
         self.max_daily_stops = 2
         self.state_version = 0
 
+    def _get_cb_file_path(self) -> str:
+        return os.path.join(os.path.dirname(os.path.abspath(self.output_state_path)), "circuit_breaker.json")
+
     def record_stop_loss(self):
         """Registra um stop acionado no dia para o Circuit Breaker."""
         self.daily_stops_count += 1
+        cb_file = self._get_cb_file_path()
+        if os.path.exists(cb_file):
+            try:
+                with open(cb_file, "r", encoding="utf-8") as f:
+                    cb_data = json.load(f)
+                cb_data["daily_stops_count"] = self.daily_stops_count
+                cb_data["max_daily_stops"] = self.max_daily_stops
+                cb_data["lockout_active"] = self.daily_stops_count >= self.max_daily_stops
+                cb_data["updated_at"] = datetime.now().isoformat()
+                with open(cb_file, "w", encoding="utf-8") as f:
+                    json.dump(cb_data, f, indent=2, ensure_ascii=False)
+            except Exception:
+                pass
         print(f"[ORQUESTRADOR] Stop registrado! Total hoje: {self.daily_stops_count}/{self.max_daily_stops}")
         self.run_cycle()
 
@@ -74,12 +90,30 @@ class Orchestrator:
             data_quality = "DEGRADED"
 
         # 2.1 Sincroniza stops persistidos em disco (data/circuit_breaker.json)
-        cb_file = os.path.join(os.path.dirname(os.path.abspath(self.output_state_path)), "circuit_breaker.json")
+        cb_file = self._get_cb_file_path()
         if os.path.exists(cb_file):
             try:
                 with open(cb_file, "r", encoding="utf-8") as f:
                     cb_data = json.load(f)
-                    self.daily_stops_count = max(self.daily_stops_count, cb_data.get("daily_stops_count", 0))
+                disk_stops = int(cb_data.get("daily_stops_count", 0))
+                disk_max = int(cb_data.get("max_daily_stops", self.max_daily_stops))
+                updated_at_str = cb_data.get("updated_at")
+                # Se o registro em disco for de dia anterior, reseta automaticamente para o pregão atual
+                if updated_at_str:
+                    try:
+                        if datetime.fromisoformat(updated_at_str).date() < now.date() and disk_stops > 0:
+                            disk_stops = 0
+                            cb_data["daily_stops_count"] = 0
+                            cb_data["lockout_active"] = False
+                            cb_data["reason"] = "Reset automático de virada de dia."
+                            cb_data["updated_at"] = now.isoformat()
+                            with open(cb_file, "w", encoding="utf-8") as fw:
+                                json.dump(cb_data, fw, indent=2, ensure_ascii=False)
+                    except Exception:
+                        pass
+                self.daily_stops_count = max(0, disk_stops)
+                if disk_max > 0:
+                    self.max_daily_stops = disk_max
             except Exception:
                 pass
 

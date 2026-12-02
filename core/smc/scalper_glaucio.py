@@ -356,12 +356,20 @@ class ScalperGlaucio:
             direction = "LONG"
             if self.filter_trend and self.trend_day == "BAIXA":
                 # Tendência de baixa veta novas compras diretas
+                t_str = fvg.created_at.strftime("%H:%M")
+                ce_p = format_price_br(fvg.ce_50)
+                print(f"[{t_str}] ⚠️ FVG de COMPRA ({fvg.gap_size:.0f} pts em {ce_p}) formado, mas bloqueado pelo filtro de Tendência do Dia (BAIXA).")
+                sys.stdout.flush()
                 return None
             desc = f"{estrutura_str}: FVG Formado (Compra no 50% CE: {format_price_br(fvg.ce_50)})"
         else:
             direction = "SHORT"
             if self.filter_trend and self.trend_day == "ALTA":
                 # Tendência de alta veta novas vendas diretas
+                t_str = fvg.created_at.strftime("%H:%M")
+                ce_p = format_price_br(fvg.ce_50)
+                print(f"[{t_str}] ⚠️ FVG de VENDA ({fvg.gap_size:.0f} pts em {ce_p}) formado, mas bloqueado pelo filtro de Tendência do Dia (ALTA).")
+                sys.stdout.flush()
                 return None
             desc = f"{estrutura_str}: FVG Formado (Venda no 50% CE: {format_price_br(fvg.ce_50)})"
 
@@ -424,6 +432,10 @@ class ScalperGlaucio:
         if fvg.ifvg_side == "SELL":
             direction = "SHORT"
             if self.filter_trend and self.trend_day == "ALTA":
+                t_str = candle.timestamp.strftime("%H:%M")
+                ce_p = format_price_br(fvg.ce_50)
+                print(f"[{t_str}] ⚠️ iFVG INVERTIDO para VENDA (em {ce_p}) formado, mas bloqueado pelo filtro de Tendência do Dia (ALTA).")
+                sys.stdout.flush()
                 return
             target = round_to_tick(fvg.ce_50 - self.target_pts, 5.0)
             stop = round_to_tick(fvg.ce_50 + self.stop_pts, 5.0)
@@ -431,6 +443,10 @@ class ScalperGlaucio:
         else:
             direction = "LONG"
             if self.filter_trend and self.trend_day == "BAIXA":
+                t_str = candle.timestamp.strftime("%H:%M")
+                ce_p = format_price_br(fvg.ce_50)
+                print(f"[{t_str}] ⚠️ iFVG INVERTIDO para COMPRA (em {ce_p}) formado, mas bloqueado pelo filtro de Tendência do Dia (BAIXA).")
+                sys.stdout.flush()
                 return
             target = round_to_tick(fvg.ce_50 + self.target_pts, 5.0)
             stop = round_to_tick(fvg.ce_50 - self.stop_pts, 5.0)

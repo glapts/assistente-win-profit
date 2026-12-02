@@ -53,6 +53,24 @@ ANSI_BG_MAGENTA = "\033[45m"
 ANSI_BG_CYAN = "\033[46m"
 
 
+_F8_MUTEX_HANDLE = None
+
+
+def acquire_f8_mutex() -> bool:
+    """Garante instância única do ouvinte global F8 via Mutex Win32."""
+    global _F8_MUTEX_HANDLE
+    try:
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.CreateMutexW(None, False, "Local\\AssistenteWIN_F8_Hotkey")
+        if handle and kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
+            kernel32.CloseHandle(handle)
+            return False
+        _F8_MUTEX_HANDLE = handle
+        return True
+    except Exception:
+        return True
+
+
 # ---------------------------------------------------------------------------
 # 0. OUVIDO GLOBAL DA TECLA F8 (CAPTURA AUTOMÁTICA DO TIMES & TRADES)
 # ---------------------------------------------------------------------------
@@ -61,8 +79,12 @@ def start_f8_hotkey_listener(on_trigger=None):
     Inicia listener em background para a tecla F8 (VK_F8 = 0x77).
     Quando F8 é pressionada no teclado, simula Ctrl+C no Windows,
     emite um bip sonoro suave e notifica o monitor para processar o tape.
-    Inclui proteção contra disparo de Ctrl+C no próprio terminal console.
+    Inclui proteção contra disparo duplicado e contra Ctrl+C no próprio terminal console.
     """
+    if not acquire_f8_mutex():
+        print(f" {ANSI_DIM}[F8] Serviço F8 já ativo em outro terminal. Listener interno desabilitado para evitar duplo Ctrl+C.{ANSI_RESET}")
+        return None
+
     def worker():
         try:
             user32 = ctypes.windll.user32
@@ -337,8 +359,9 @@ class SMCZoneContext:
 
 class SMCZonesManager:
     """Gerencia as zonas estruturais carregadas de data/niveis_60m.json."""
-    def __init__(self, json_path: str = "data/niveis_60m.json"):
-        self.json_path = os.path.abspath(os.path.join(BASE_DIR, json_path))
+    def __init__(self, json_path: str = "data/niveis_60m.json", include_inactive: bool = False):
+        self.json_path = json_path if os.path.isabs(json_path) else os.path.abspath(os.path.join(BASE_DIR, json_path))
+        self.include_inactive = include_inactive
         self.zones: List[SMCZoneContext] = []
         self.dealing_range_topo: float = 167000.0
         self.dealing_range_fundo: float = 164200.0
@@ -360,6 +383,9 @@ class SMCZonesManager:
             self.dealing_range_eq = float(dr.get("equilibrium_50", 165600.0))
 
             for z in data.get("zonas_fvg", []):
+                z_status = str(z.get("status", "UNMITIGATED")).upper()
+                if not self.include_inactive and z_status in ("EXHAUSTED", "INVALIDATED", "STANDBY_DEEP_PULLBACK"):
+                    continue
                 tipo = z.get("tipo_original", "")
                 setup = z.get("setup_primario", "")
                 top_p = float(z.get("top", 0.0))
@@ -443,9 +469,8 @@ class NYCashOpenManager:
             return "PRE_NY_OPEN", "Pré-Abertura NY / Posicionamento (Mapeando Máx/Mín da Manhã)", False
 
         # 2. Leilão NYSE/Nasdaq & Arbitragem ADRs (11:30:00 - 11:33:00)
-        # Destravado para feriado de Thanksgiving e operação livre do usuário
         if dtime(11, 30) <= t <= dtime(11, 33):
-            return "AUCTION_HOLD", "Leilão NYSE/Nasdaq (Operação liberada no feriado)", False
+            return "AUCTION_HOLD", "Leilão NYSE/Nasdaq (Bloqueio Preventivo de Arbitragem)", True
 
         # 3. Fluxo Direcional NY (11:33:01 - 12:30:00)
         if dtime(11, 33, 1) <= t <= dtime(12, 30):
@@ -845,10 +870,15 @@ class VisualConsoleRenderer:
 # 9. SERVIÇO PRINCIPAL (STANDALONE / COPILOTO)
 # ---------------------------------------------------------------------------
 class WhaleNYMonitor:
-    def __init__(self, mode: str = "LIVE_CLIPBOARD", interval: float = 1.0):
+    def __init__(
+        self,
+        mode: str = "LIVE_CLIPBOARD",
+        interval: float = 1.0,
+        zones_json_path: str = "data/niveis_60m.json"
+    ):
         self.mode = mode
         self.interval = interval
-        self.zones_mgr = SMCZonesManager()
+        self.zones_mgr = SMCZonesManager(json_path=zones_json_path)
         self.aggregator = WhaleClusterAggregator(window_seconds=3.0)
         self.decision_engine = WhaleDecisionEngine(self.zones_mgr)
         self.cross_market = CrossMarketState()
@@ -984,7 +1014,7 @@ class WhaleNYMonitor:
 
         return alerts
 
-    def run_live_clipboard_loop(self):
+    def run_live_clipboard_loop(self, enable_f8: bool = True):
         """Loop de monitoramento da Área de Transferência do Windows."""
         # Inicializa o Ouvinte Global da Tecla F8
         def on_f8_trigger(status="SUCESSO"):
@@ -993,7 +1023,8 @@ class WhaleNYMonitor:
             else:
                 print(f" {ANSI_BOLD}{ANSI_CYAN}⚡ [TECLA F8 ACIONADA]{ANSI_RESET} Cópia (Ctrl+C) enviada para o Times & Trades!")
 
-        start_f8_hotkey_listener(on_f8_trigger)
+        if enable_f8:
+            start_f8_hotkey_listener(on_f8_trigger)
 
         VisualConsoleRenderer.print_header("WHALE FLOW US & NY CASH OPEN (11:30 BRT) — MONITOR ATIVO")
         print(f" {ANSI_BOLD}Modo Operacional :{ANSI_RESET} Leitura Contínua da Área de Transferência (Clipboard)")
@@ -1072,17 +1103,21 @@ def run_demo_simulation():
     Morgan Stanley agride 1.400 contratos no topo às 11:33:15 em 165.700
     com absorção, S&P em queda (-1.90%), CHoCH no 2Min -> Disparo Score 95!
     """
-    VisualConsoleRenderer.print_header("DEMONSTRAÇÃO DE HOMOLOGAÇÃO: WHALE FLOW US (MORGAN 1.400 CTS NO TOPO)")
+    VisualConsoleRenderer.print_header("DEMONSTRAÇÃO DE HOMOLOGAÇÃO: WHALE FLOW US (MORGAN 1.400 CTS)")
 
     monitor = WhaleNYMonitor()
     now = datetime.now().replace(hour=11, minute=33, second=15)
+    
+    # Preço alinhado com a zona ativa do niveis_60m.json
+    zone_price = monitor.zones_mgr.zones[0].ce_50 if monitor.zones_mgr.zones else 174000.0
+    p_fmt = f"{zone_price:,.0f}".replace(",", ".")
 
     sample_trades_text = f"""
-11:33:12.100\tMorgan\t165.700*\t400\tIdeal\tComprador
-11:33:13.450\tMorgan\t165.700*\t500\tBTG\tComprador
-11:33:14.800\tMorgan\t165.695*\t500\tXP\tComprador
+11:33:12.100\tMorgan\t{p_fmt}*\t400\tIdeal\tComprador
+11:33:13.450\tMorgan\t{p_fmt}*\t500\tBTG\tComprador
+11:33:14.800\tMorgan\t{p_fmt}*\t500\tXP\tComprador
 """
-    print(f"{ANSI_YELLOW}Simulando chegada do fluxo institucional fatiado (Morgan 400 + 500 + 500 = 1.400 cts)...{ANSI_RESET}")
+    print(f"{ANSI_YELLOW}Simulando chegada do fluxo institucional fatiado (Morgan 400 + 500 + 500 = 1.400 cts em {p_fmt})...{ANSI_RESET}")
     alerts = monitor.process_text_payload(sample_trades_text, ref_date=now)
 
     if alerts:
@@ -1098,13 +1133,14 @@ def main():
     parser = argparse.ArgumentParser(description="Whale Flow US & NY 11:30 Open Monitor")
     parser.add_argument("--mode", choices=["LIVE_CLIPBOARD", "DEMO"], default="LIVE_CLIPBOARD", help="Modo de execução")
     parser.add_argument("--demo", action="store_true", help="Executa simulação de homologação")
+    parser.add_argument("--no-f8", action="store_true", help="Desativa listener F8 interno (quando f8_hotkey_service.py está ativo)")
     args = parser.parse_args()
 
     if args.demo or args.mode == "DEMO":
         run_demo_simulation()
     else:
         monitor = WhaleNYMonitor(mode="LIVE_CLIPBOARD", interval=1.0)
-        monitor.run_live_clipboard_loop()
+        monitor.run_live_clipboard_loop(enable_f8=not args.no_f8)
 
 
 if __name__ == "__main__":

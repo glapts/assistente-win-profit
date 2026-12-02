@@ -25,6 +25,7 @@ from core.agents.sentinel_agent import SentinelAgent
 from core.agents.orchestrator import Orchestrator
 from core.harness.contracts import ExecutionMode
 from core.smc import DynamicRangeManager, DynamicRangeState, M5CandleBuilder
+from feeds.dde_feed import configure_ddeml_user32, PFNCALLBACK
 
 
 class ProfitDDEPoller:
@@ -43,6 +44,7 @@ class ProfitDDEPoller:
 
     def _init_dde(self):
         try:
+            configure_ddeml_user32(self.user32)
             WINSTA_ALL = 0x37F
             DESKTOP_ALL = 0x1FF
             hwinsta = self.user32.OpenWindowStationW("winsta0", False, WINSTA_ALL)
@@ -52,7 +54,6 @@ class ProfitDDEPoller:
             if hdesk:
                 self.user32.SetThreadDesktop(hdesk)
 
-            PFNCALLBACK = ctypes.WINFUNCTYPE(ctypes.c_void_p, wintypes.UINT, wintypes.UINT, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)
             self.cb_func = PFNCALLBACK(lambda *args: 0)
             res = self.user32.DdeInitializeW(ctypes.byref(self.id_inst), self.cb_func, 0, 0)
             self.initialized = (res == 0)
