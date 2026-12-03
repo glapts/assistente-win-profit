@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-11-25T14:30:00",
-  "state_version": 2,
+  "timestamp": "2026-12-02T18:05:18.239505",
+  "state_version": 1828,
   "ttl_seconds": 120.0,
   "data_quality": "INTEGRITY_OK",
   "execution_mode": "COPILOT",
@@ -8,14 +8,14 @@
   "allowed_direction": "BOTH",
   "min_fvg_timeframe": 15,
   "risk_mode": "NORMAL",
-  "confidence_score": 0.8,
+  "confidence_score": 0.76,
   "circuit_breaker": {
     "daily_stops_count": 0,
     "max_daily_stops": 2,
     "lockout_active": false
   },
   "macro_regime": {
-    "status": "BEARISH",
+    "status": "NEUTRAL",
     "sp500_bias": "BEARISH",
     "di_curve_bias": "STABLE",
     "dxy_bias": "BEARISH",
@@ -26,7 +26,5 @@
     "synthetic_ibov_alignment": "ALIGNED",
     "vale3_petr4_status": "POSITIVE"
   },
-  "active_vetos": [
-    "DESCOLAMENTO MACRO ATIVO: Força de Blue Chips (VALE3 +2.80%, PETR4 +1.90%) e alívio doméstico anulam veto externo do S&P 500 (-2.50%)."
-  ]
+  "active_vetos": []
 }

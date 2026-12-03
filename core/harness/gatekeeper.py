@@ -4,13 +4,11 @@ Guardião Determinístico de Regras Rígidas (Gatekeeper).
 Responsável por:
   1. Fail-Closed estrito (se runtime_state for ausente ou expirado -> NO_TRADE)
   2. Filtro Premium & Discount (Dealing Range 50% Equilibrium)
-  3. Trava física de horário (09h00 às 10h00 - Modo OBSERVATION_ONLY)
-  4. Trava de abertura de Nova York (10h28–10h35 / 11h28–11h35)
-  5. Circuit Breakers diários (Limite de 2 stops no dia)
-  6. Blackout Macro e Alertas Políticos (Black Swan)
+  3. Circuit Breakers diários (Limite de 2 stops no dia)
+  4. Blackout Macro e Alertas Políticos (Black Swan)
 """
 
-from datetime import datetime, time
+from datetime import datetime
 from typing import Tuple, Optional
 from core.harness.contracts import (
     DealingRange,
@@ -86,22 +84,7 @@ class HarnessGatekeeper:
             reason = self.runtime_state.macro_regime.lockout_reason or "Evento Macro de Alto Impacto"
             return False, f"EVENT LOCKOUT ATIVO: {reason}"
 
-        # 7. Trava de Horário: 09h00 às 10h00 (P4 - Abertura no Escuro)
-        t = current_time.time()
-        # MODO DEMO: Destravado para testes operacionais livres do usuário
-        # if time(9, 0) <= t < time(10, 0):
-        #     return False, "TRAVA DE HORÁRIO (09:00 - 10:00): Modo OBSERVATION_ONLY ativo enquanto mercado à vista está em leilão."
-
-        # 8. Trava de Horário: Abertura de Nova York (P11 - Leilão NYSE e Arbitragem ADRs)
-        # Sincronizado com o Whale Flow - Destravado para testes e feriado de Thanksgiving
-        # Janela 1: 10h28 às 10h33 (quando NY abre 10h30)
-        # if time(10, 28) <= t <= time(10, 33):
-        #     return False, "TRAVA ABERTURA NY (10:28 - 10:33): Volume anormal e leilão de abertura da NYSE."
-        # Janela 2: 11h28 às 11h33 (quando NY abre 11h30 no horário de inverno dos EUA)
-        # if time(11, 28) <= t <= time(11, 33):
-        #     return False, "TRAVA ABERTURA NY (11:28 - 11:33): Volume anormal e leilão de abertura da NYSE."
-
-        # 9. Regra de Ouro SMC: Quebra de Estrutura (BOS) vs Premium & Discount (P10)
+        # 7. Regra de Ouro SMC: Quebra de Estrutura (BOS) vs Premium & Discount (P10)
         if is_structural_break:
             if proposed_direction == TradingDirection.SHORT:
                 return True, f"AUTORIZADO: Quebra de Estrutura (BOS) confirmada. Reteste de resistência em {current_price:.0f}."

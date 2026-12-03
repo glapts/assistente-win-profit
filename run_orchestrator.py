@@ -23,6 +23,11 @@ from core.agents.macro_agent import MacroAgent
 from core.agents.basket_agent import BasketAgent
 from core.agents.sentinel_agent import SentinelAgent
 from core.agents.orchestrator import Orchestrator
+from core.contract import (
+    get_current_sp500_contract,
+    get_current_wdo_contract,
+    get_current_win_contract,
+)
 from core.harness.contracts import ExecutionMode
 from core.smc import DynamicRangeManager, DynamicRangeState, M5CandleBuilder
 from feeds.dde_feed import configure_ddeml_user32, PFNCALLBACK
@@ -113,7 +118,8 @@ def poll_profit_feed(poller: ProfitDDEPoller, basket: BasketAgent, macro: MacroA
 
     # Mini-Índice B3 (WIN)
     ult_win = None
-    for win_sym in ["WINZ26", "WIN", "INDZ26", "IND"]:
+    win_candidates = list(dict.fromkeys([get_current_win_contract(), "WINZ26", "WINFUT", "WIN", "IND"]))
+    for win_sym in win_candidates:
         raw_win = poller.query(f"{win_sym}.ULT")
         p = parse_price(raw_win)
         if p is not None and p > 1000.0:
@@ -135,7 +141,8 @@ def poll_profit_feed(poller: ProfitDDEPoller, basket: BasketAgent, macro: MacroA
         basket.update_di("DI1F29", pct_di29 * 5.0)
 
     # Macro S&P 500 Futuro
-    for sp_sym in ["WSPZ26", "WSP", "ISPZ26", "ISP"]:
+    sp_candidates = list(dict.fromkeys([get_current_sp500_contract("WSP"), "WSPZ26", "WSP", "ISPZ26", "ISP"]))
+    for sp_sym in sp_candidates:
         raw_sp = poller.query(f"{sp_sym}.VAR")
         raw_sp_ult = poller.query(f"{sp_sym}.ULT")
         pct_sp = parse_pct(raw_sp)
@@ -145,7 +152,8 @@ def poll_profit_feed(poller: ProfitDDEPoller, basket: BasketAgent, macro: MacroA
             break
 
     # Dólar Futuro (WDO / DOL)
-    for wdo_sym in ["WDOZ26", "WDO", "DOLZ26", "DOL"]:
+    wdo_candidates = list(dict.fromkeys([get_current_wdo_contract(), "WDOF27", "WDOFUT", "WDO", "DOL"]))
+    for wdo_sym in wdo_candidates:
         raw_wdo = poller.query(f"{wdo_sym}.VAR")
         pct_wdo = parse_pct(raw_wdo)
         if pct_wdo is not None:

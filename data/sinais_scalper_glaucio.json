@@ -6763,5 +6763,1914 @@
       "23:53"
     ],
     "trigger_candle_time": "23:54"
+  },
+  {
+    "timestamp": "2026-12-02T09:05:00.027962-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      1,
+      2,
+      3
+    ],
+    "trigger_candle_id": 4,
+    "ce_50": 175475.0,
+    "target_price": 175375.0,
+    "stop_price": 175625.0,
+    "gap_size": 110.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [09:03, 09:04 e 09:05] (Barras #1, #2 e #3): FVG Formado (Venda no 50% CE: 175.475)",
+    "candle_times": [
+      "09:03",
+      "09:04",
+      "09:05"
+    ],
+    "trigger_candle_time": "09:06"
+  },
+  {
+    "timestamp": "2026-12-02T09:07:00.020852-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "LONG",
+    "candle_ids": [
+      3,
+      4,
+      5
+    ],
+    "trigger_candle_id": 6,
+    "ce_50": 175440.0,
+    "target_price": 175540.0,
+    "stop_price": 175290.0,
+    "gap_size": 40.0,
+    "trend_day": "ALTA",
+    "description": "Candles [09:05, 09:06 e 09:07] (Barras #3, #4 e #5): FVG Formado (Compra no 50% CE: 175.440)",
+    "candle_times": [
+      "09:05",
+      "09:06",
+      "09:07"
+    ],
+    "trigger_candle_time": "09:08"
+  },
+  {
+    "timestamp": "2026-12-02T09:09:00.038178-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "LONG",
+    "candle_ids": [
+      5,
+      6,
+      7
+    ],
+    "trigger_candle_id": 8,
+    "ce_50": 175640.0,
+    "target_price": 175740.0,
+    "stop_price": 175490.0,
+    "gap_size": 95.0,
+    "trend_day": "ALTA",
+    "description": "Candles [09:07, 09:08 e 09:09] (Barras #5, #6 e #7): FVG Formado (Compra no 50% CE: 175.640)",
+    "candle_times": [
+      "09:07",
+      "09:08",
+      "09:09"
+    ],
+    "trigger_candle_time": "09:10"
+  },
+  {
+    "timestamp": "2026-12-02T09:10:00.073901-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "LONG",
+    "candle_ids": [
+      6,
+      7,
+      8
+    ],
+    "trigger_candle_id": 9,
+    "ce_50": 175735.0,
+    "target_price": 175835.0,
+    "stop_price": 175585.0,
+    "gap_size": 20.0,
+    "trend_day": "ALTA",
+    "description": "Candles [09:08, 09:09 e 09:10] (Barras #6, #7 e #8): FVG Formado (Compra no 50% CE: 175.735)",
+    "candle_times": [
+      "09:08",
+      "09:09",
+      "09:10"
+    ],
+    "trigger_candle_time": "09:11"
+  },
+  {
+    "timestamp": "2026-12-02T09:11:00.007882-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "LONG",
+    "candle_ids": [
+      7,
+      8,
+      9
+    ],
+    "trigger_candle_id": 10,
+    "ce_50": 175840.0,
+    "target_price": 175940.0,
+    "stop_price": 175690.0,
+    "gap_size": 105.0,
+    "trend_day": "ALTA",
+    "description": "Candles [09:09, 09:10 e 09:11] (Barras #7, #8 e #9): FVG Formado (Compra no 50% CE: 175.840)",
+    "candle_times": [
+      "09:09",
+      "09:10",
+      "09:11"
+    ],
+    "trigger_candle_time": "09:12"
+  },
+  {
+    "timestamp": "2026-12-02T09:18:00.059668-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "LONG",
+    "candle_ids": [
+      14,
+      15,
+      16
+    ],
+    "trigger_candle_id": 17,
+    "ce_50": 176060.0,
+    "target_price": 176160.0,
+    "stop_price": 175910.0,
+    "gap_size": 25.0,
+    "trend_day": "ALTA",
+    "description": "Candles [09:16, 09:17 e 09:18] (Barras #14, #15 e #16): FVG Formado (Compra no 50% CE: 176.060)",
+    "candle_times": [
+      "09:16",
+      "09:17",
+      "09:18"
+    ],
+    "trigger_candle_time": "09:19"
+  },
+  {
+    "timestamp": "2026-12-02T09:30:00.059366-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      6,
+      7,
+      8
+    ],
+    "trigger_candle_id": 29,
+    "ce_50": 175735.0,
+    "target_price": 175635.0,
+    "stop_price": 175885.0,
+    "gap_size": 20.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [09:08, 09:09 e 09:10] (Barras #6, #7 e #8): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 175.735)",
+    "candle_times": [
+      "09:08",
+      "09:09",
+      "09:10"
+    ],
+    "trigger_candle_time": "09:31"
+  },
+  {
+    "timestamp": "2026-12-02T09:31:00.041926-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      27,
+      28,
+      29
+    ],
+    "trigger_candle_id": 30,
+    "ce_50": 175730.0,
+    "target_price": 175630.0,
+    "stop_price": 175880.0,
+    "gap_size": 105.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [09:29, 09:30 e 09:31] (Barras #27, #28 e #29): FVG Formado (Venda no 50% CE: 175.730)",
+    "candle_times": [
+      "09:29",
+      "09:30",
+      "09:31"
+    ],
+    "trigger_candle_time": "09:32"
+  },
+  {
+    "timestamp": "2026-12-02T09:40:00.029182-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "LONG",
+    "candle_ids": [
+      36,
+      37,
+      38
+    ],
+    "trigger_candle_id": 39,
+    "ce_50": 175850.0,
+    "target_price": 175950.0,
+    "stop_price": 175700.0,
+    "gap_size": 70.0,
+    "trend_day": "ALTA",
+    "description": "Candles [09:38, 09:39 e 09:40] (Barras #36, #37 e #38): FVG Formado (Compra no 50% CE: 175.850)",
+    "candle_times": [
+      "09:38",
+      "09:39",
+      "09:40"
+    ],
+    "trigger_candle_time": "09:41"
+  },
+  {
+    "timestamp": "2026-12-02T09:41:00.042514-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "LONG",
+    "candle_ids": [
+      37,
+      38,
+      39
+    ],
+    "trigger_candle_id": 40,
+    "ce_50": 175940.0,
+    "target_price": 176040.0,
+    "stop_price": 175790.0,
+    "gap_size": 25.0,
+    "trend_day": "ALTA",
+    "description": "Candles [09:39, 09:40 e 09:41] (Barras #37, #38 e #39): FVG Formado (Compra no 50% CE: 175.940)",
+    "candle_times": [
+      "09:39",
+      "09:40",
+      "09:41"
+    ],
+    "trigger_candle_time": "09:42"
+  },
+  {
+    "timestamp": "2026-12-02T09:45:00.078941-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      36,
+      37,
+      38
+    ],
+    "trigger_candle_id": 44,
+    "ce_50": 175850.0,
+    "target_price": 175750.0,
+    "stop_price": 176000.0,
+    "gap_size": 70.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [09:38, 09:39 e 09:40] (Barras #36, #37 e #38): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 175.850)",
+    "candle_times": [
+      "09:38",
+      "09:39",
+      "09:40"
+    ],
+    "trigger_candle_time": "09:46"
+  },
+  {
+    "timestamp": "2026-12-02T09:45:00.078941-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      41,
+      42,
+      43
+    ],
+    "trigger_candle_id": 44,
+    "ce_50": 175920.0,
+    "target_price": 175820.0,
+    "stop_price": 176070.0,
+    "gap_size": 10.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [09:43, 09:44 e 09:45] (Barras #41, #42 e #43): FVG Formado (Venda no 50% CE: 175.920)",
+    "candle_times": [
+      "09:43",
+      "09:44",
+      "09:45"
+    ],
+    "trigger_candle_time": "09:46"
+  },
+  {
+    "timestamp": "2026-12-02T09:46:00.001088-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      42,
+      43,
+      44
+    ],
+    "trigger_candle_id": 45,
+    "ce_50": 175740.0,
+    "target_price": 175640.0,
+    "stop_price": 175890.0,
+    "gap_size": 285.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [09:44, 09:45 e 09:46] (Barras #42, #43 e #44): FVG Formado (Venda no 50% CE: 175.740)",
+    "candle_times": [
+      "09:44",
+      "09:45",
+      "09:46"
+    ],
+    "trigger_candle_time": "09:47"
+  },
+  {
+    "timestamp": "2026-12-02T09:47:00.076566-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      43,
+      44,
+      45
+    ],
+    "trigger_candle_id": 46,
+    "ce_50": 175545.0,
+    "target_price": 175445.0,
+    "stop_price": 175695.0,
+    "gap_size": 70.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [09:45, 09:46 e 09:47] (Barras #43, #44 e #45): FVG Formado (Venda no 50% CE: 175.545)",
+    "candle_times": [
+      "09:45",
+      "09:46",
+      "09:47"
+    ],
+    "trigger_candle_time": "09:48"
+  },
+  {
+    "timestamp": "2026-12-02T10:03:00.069019-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "LONG",
+    "candle_ids": [
+      59,
+      60,
+      61
+    ],
+    "trigger_candle_id": 62,
+    "ce_50": 175640.0,
+    "target_price": 175740.0,
+    "stop_price": 175490.0,
+    "gap_size": 45.0,
+    "trend_day": "ALTA",
+    "description": "Candles [10:01, 10:02 e 10:03] (Barras #59, #60 e #61): FVG Formado (Compra no 50% CE: 175.640)",
+    "candle_times": [
+      "10:01",
+      "10:02",
+      "10:03"
+    ],
+    "trigger_candle_time": "10:04"
+  },
+  {
+    "timestamp": "2026-12-02T10:05:00.079036-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      59,
+      60,
+      61
+    ],
+    "trigger_candle_id": 64,
+    "ce_50": 175640.0,
+    "target_price": 175540.0,
+    "stop_price": 175790.0,
+    "gap_size": 45.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [10:01, 10:02 e 10:03] (Barras #59, #60 e #61): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 175.640)",
+    "candle_times": [
+      "10:01",
+      "10:02",
+      "10:03"
+    ],
+    "trigger_candle_time": "10:06"
+  },
+  {
+    "timestamp": "2026-12-02T10:06:00.019474-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      62,
+      63,
+      64
+    ],
+    "trigger_candle_id": 65,
+    "ce_50": 175590.0,
+    "target_price": 175490.0,
+    "stop_price": 175740.0,
+    "gap_size": 130.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [10:04, 10:05 e 10:06] (Barras #62, #63 e #64): FVG Formado (Venda no 50% CE: 175.590)",
+    "candle_times": [
+      "10:04",
+      "10:05",
+      "10:06"
+    ],
+    "trigger_candle_time": "10:07"
+  },
+  {
+    "timestamp": "2026-12-02T10:12:00.068427-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      68,
+      69,
+      70
+    ],
+    "trigger_candle_id": 71,
+    "ce_50": 175290.0,
+    "target_price": 175190.0,
+    "stop_price": 175440.0,
+    "gap_size": 5.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [10:10, 10:11 e 10:12] (Barras #68, #69 e #70): FVG Formado (Venda no 50% CE: 175.290)",
+    "candle_times": [
+      "10:10",
+      "10:11",
+      "10:12"
+    ],
+    "trigger_candle_time": "10:13"
+  },
+  {
+    "timestamp": "2026-12-02T10:37:00.010102-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      93,
+      94,
+      95
+    ],
+    "trigger_candle_id": 96,
+    "ce_50": 175290.0,
+    "target_price": 175190.0,
+    "stop_price": 175440.0,
+    "gap_size": 95.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [10:35, 10:36 e 10:37] (Barras #93, #94 e #95): FVG Formado (Venda no 50% CE: 175.290)",
+    "candle_times": [
+      "10:35",
+      "10:36",
+      "10:37"
+    ],
+    "trigger_candle_time": "10:38"
+  },
+  {
+    "timestamp": "2026-12-02T10:38:00.015000-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      94,
+      95,
+      96
+    ],
+    "trigger_candle_id": 97,
+    "ce_50": 175190.0,
+    "target_price": 175090.0,
+    "stop_price": 175340.0,
+    "gap_size": 80.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [10:36, 10:37 e 10:38] (Barras #94, #95 e #96): FVG Formado (Venda no 50% CE: 175.190)",
+    "candle_times": [
+      "10:36",
+      "10:37",
+      "10:38"
+    ],
+    "trigger_candle_time": "10:39"
+  },
+  {
+    "timestamp": "2026-12-02T10:57:00.056281-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      113,
+      114,
+      115
+    ],
+    "trigger_candle_id": 116,
+    "ce_50": 175325.0,
+    "target_price": 175225.0,
+    "stop_price": 175475.0,
+    "gap_size": 90.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [10:55, 10:56 e 10:57] (Barras #113, #114 e #115): FVG Formado (Venda no 50% CE: 175.325)",
+    "candle_times": [
+      "10:55",
+      "10:56",
+      "10:57"
+    ],
+    "trigger_candle_time": "10:58"
+  },
+  {
+    "timestamp": "2026-12-02T10:58:00.064122-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      114,
+      115,
+      116
+    ],
+    "trigger_candle_id": 117,
+    "ce_50": 175160.0,
+    "target_price": 175060.0,
+    "stop_price": 175310.0,
+    "gap_size": 95.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [10:56, 10:57 e 10:58] (Barras #114, #115 e #116): FVG Formado (Venda no 50% CE: 175.160)",
+    "candle_times": [
+      "10:56",
+      "10:57",
+      "10:58"
+    ],
+    "trigger_candle_time": "10:59"
+  },
+  {
+    "timestamp": "2026-12-02T11:20:00.001150-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      136,
+      137,
+      138
+    ],
+    "trigger_candle_id": 139,
+    "ce_50": 174950.0,
+    "target_price": 174850.0,
+    "stop_price": 175100.0,
+    "gap_size": 25.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [11:18, 11:19 e 11:20] (Barras #136, #137 e #138): FVG Formado (Venda no 50% CE: 174.950)",
+    "candle_times": [
+      "11:18",
+      "11:19",
+      "11:20"
+    ],
+    "trigger_candle_time": "11:21"
+  },
+  {
+    "timestamp": "2026-12-02T11:27:00.042681-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      143,
+      144,
+      145
+    ],
+    "trigger_candle_id": 146,
+    "ce_50": 174685.0,
+    "target_price": 174585.0,
+    "stop_price": 174835.0,
+    "gap_size": 20.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [11:25, 11:26 e 11:27] (Barras #143, #144 e #145): FVG Formado (Venda no 50% CE: 174.685)",
+    "candle_times": [
+      "11:25",
+      "11:26",
+      "11:27"
+    ],
+    "trigger_candle_time": "11:28"
+  },
+  {
+    "timestamp": "2026-12-02T11:31:00.016350-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      147,
+      148,
+      149
+    ],
+    "trigger_candle_id": 150,
+    "ce_50": 174570.0,
+    "target_price": 174470.0,
+    "stop_price": 174720.0,
+    "gap_size": 45.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [11:29, 11:30 e 11:31] (Barras #147, #148 e #149): FVG Formado (Venda no 50% CE: 174.570)",
+    "candle_times": [
+      "11:29",
+      "11:30",
+      "11:31"
+    ],
+    "trigger_candle_time": "11:32"
+  },
+  {
+    "timestamp": "2026-12-02T11:37:00.048305-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      153,
+      154,
+      155
+    ],
+    "trigger_candle_id": 156,
+    "ce_50": 174310.0,
+    "target_price": 174210.0,
+    "stop_price": 174460.0,
+    "gap_size": 30.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [11:35, 11:36 e 11:37] (Barras #153, #154 e #155): FVG Formado (Venda no 50% CE: 174.310)",
+    "candle_times": [
+      "11:35",
+      "11:36",
+      "11:37"
+    ],
+    "trigger_candle_time": "11:38"
+  },
+  {
+    "timestamp": "2026-12-02T11:38:00.043011-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      154,
+      155,
+      156
+    ],
+    "trigger_candle_id": 157,
+    "ce_50": 174180.0,
+    "target_price": 174080.0,
+    "stop_price": 174330.0,
+    "gap_size": 85.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [11:36, 11:37 e 11:38] (Barras #154, #155 e #156): FVG Formado (Venda no 50% CE: 174.180)",
+    "candle_times": [
+      "11:36",
+      "11:37",
+      "11:38"
+    ],
+    "trigger_candle_time": "11:39"
+  },
+  {
+    "timestamp": "2026-12-02T11:39:00.067768-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      155,
+      156,
+      157
+    ],
+    "trigger_candle_id": 158,
+    "ce_50": 173970.0,
+    "target_price": 173870.0,
+    "stop_price": 174120.0,
+    "gap_size": 300.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [11:37, 11:38 e 11:39] (Barras #155, #156 e #157): FVG Formado (Venda no 50% CE: 173.970)",
+    "candle_times": [
+      "11:37",
+      "11:38",
+      "11:39"
+    ],
+    "trigger_candle_time": "11:40"
+  },
+  {
+    "timestamp": "2026-12-02T11:44:00.014228-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      160,
+      161,
+      162
+    ],
+    "trigger_candle_id": 163,
+    "ce_50": 173560.0,
+    "target_price": 173460.0,
+    "stop_price": 173710.0,
+    "gap_size": 45.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [11:42, 11:43 e 11:44] (Barras #160, #161 e #162): FVG Formado (Venda no 50% CE: 173.560)",
+    "candle_times": [
+      "11:42",
+      "11:43",
+      "11:44"
+    ],
+    "trigger_candle_time": "11:45"
+  },
+  {
+    "timestamp": "2026-12-02T12:05:00.064541-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      180,
+      181,
+      182
+    ],
+    "trigger_candle_id": 184,
+    "ce_50": 174560.0,
+    "target_price": 174460.0,
+    "stop_price": 174710.0,
+    "gap_size": 35.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [12:02, 12:03 e 12:04] (Barras #180, #181 e #182): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 174.560)",
+    "candle_times": [
+      "12:02",
+      "12:03",
+      "12:04"
+    ],
+    "trigger_candle_time": "12:06"
+  },
+  {
+    "timestamp": "2026-12-02T12:18:00.010992-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      192,
+      193,
+      194
+    ],
+    "trigger_candle_id": 197,
+    "ce_50": 174810.0,
+    "target_price": 174710.0,
+    "stop_price": 174960.0,
+    "gap_size": 55.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [12:14, 12:15 e 12:16] (Barras #192, #193 e #194): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 174.810)",
+    "candle_times": [
+      "12:14",
+      "12:15",
+      "12:16"
+    ],
+    "trigger_candle_time": "12:19"
+  },
+  {
+    "timestamp": "2026-12-02T12:18:00.010992-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      193,
+      194,
+      195
+    ],
+    "trigger_candle_id": 197,
+    "ce_50": 174900.0,
+    "target_price": 174800.0,
+    "stop_price": 175050.0,
+    "gap_size": 120.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [12:15, 12:16 e 12:17] (Barras #193, #194 e #195): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 174.900)",
+    "candle_times": [
+      "12:15",
+      "12:16",
+      "12:17"
+    ],
+    "trigger_candle_time": "12:19"
+  },
+  {
+    "timestamp": "2026-12-02T12:19:00.010433-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      195,
+      196,
+      197
+    ],
+    "trigger_candle_id": 198,
+    "ce_50": 174875.0,
+    "target_price": 174775.0,
+    "stop_price": 175025.0,
+    "gap_size": 170.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [12:17, 12:18 e 12:19] (Barras #195, #196 e #197): FVG Formado (Venda no 50% CE: 174.875)",
+    "candle_times": [
+      "12:17",
+      "12:18",
+      "12:19"
+    ],
+    "trigger_candle_time": "12:20"
+  },
+  {
+    "timestamp": "2026-12-02T12:25:00.053376-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "LONG",
+    "candle_ids": [
+      201,
+      202,
+      203
+    ],
+    "trigger_candle_id": 204,
+    "ce_50": 175000.0,
+    "target_price": 175100.0,
+    "stop_price": 174850.0,
+    "gap_size": 25.0,
+    "trend_day": "ALTA",
+    "description": "Candles [12:23, 12:24 e 12:25] (Barras #201, #202 e #203): FVG Formado (Compra no 50% CE: 175.000)",
+    "candle_times": [
+      "12:23",
+      "12:24",
+      "12:25"
+    ],
+    "trigger_candle_time": "12:26"
+  },
+  {
+    "timestamp": "2026-12-02T12:27:00.024406-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      201,
+      202,
+      203
+    ],
+    "trigger_candle_id": 206,
+    "ce_50": 175000.0,
+    "target_price": 174900.0,
+    "stop_price": 175150.0,
+    "gap_size": 25.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [12:23, 12:24 e 12:25] (Barras #201, #202 e #203): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 175.000)",
+    "candle_times": [
+      "12:23",
+      "12:24",
+      "12:25"
+    ],
+    "trigger_candle_time": "12:28"
+  },
+  {
+    "timestamp": "2026-12-02T12:28:00.055481-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      204,
+      205,
+      206
+    ],
+    "trigger_candle_id": 207,
+    "ce_50": 175000.0,
+    "target_price": 174900.0,
+    "stop_price": 175150.0,
+    "gap_size": 50.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [12:26, 12:27 e 12:28] (Barras #204, #205 e #206): FVG Formado (Venda no 50% CE: 175.000)",
+    "candle_times": [
+      "12:26",
+      "12:27",
+      "12:28"
+    ],
+    "trigger_candle_time": "12:29"
+  },
+  {
+    "timestamp": "2026-12-02T12:30:00.044806-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      197,
+      198,
+      199
+    ],
+    "trigger_candle_id": 209,
+    "ce_50": 174815.0,
+    "target_price": 174715.0,
+    "stop_price": 174965.0,
+    "gap_size": 50.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [12:19, 12:20 e 12:21] (Barras #197, #198 e #199): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 174.815)",
+    "candle_times": [
+      "12:19",
+      "12:20",
+      "12:21"
+    ],
+    "trigger_candle_time": "12:31"
+  },
+  {
+    "timestamp": "2026-12-02T12:49:00.033443-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      225,
+      226,
+      227
+    ],
+    "trigger_candle_id": 228,
+    "ce_50": 174840.0,
+    "target_price": 174740.0,
+    "stop_price": 174990.0,
+    "gap_size": 45.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [12:47, 12:48 e 12:49] (Barras #225, #226 e #227): FVG Formado (Venda no 50% CE: 174.840)",
+    "candle_times": [
+      "12:47",
+      "12:48",
+      "12:49"
+    ],
+    "trigger_candle_time": "12:50"
+  },
+  {
+    "timestamp": "2026-12-02T12:57:00.044683-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      233,
+      234,
+      235
+    ],
+    "trigger_candle_id": 236,
+    "ce_50": 174800.0,
+    "target_price": 174700.0,
+    "stop_price": 174950.0,
+    "gap_size": 50.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [12:55, 12:56 e 12:57] (Barras #233, #234 e #235): FVG Formado (Venda no 50% CE: 174.800)",
+    "candle_times": [
+      "12:55",
+      "12:56",
+      "12:57"
+    ],
+    "trigger_candle_time": "12:58"
+  },
+  {
+    "timestamp": "2026-12-02T13:12:00.067518-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      248,
+      249,
+      250
+    ],
+    "trigger_candle_id": 251,
+    "ce_50": 174830.0,
+    "target_price": 174730.0,
+    "stop_price": 174980.0,
+    "gap_size": 30.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [13:10, 13:11 e 13:12] (Barras #248, #249 e #250): FVG Formado (Venda no 50% CE: 174.830)",
+    "candle_times": [
+      "13:10",
+      "13:11",
+      "13:12"
+    ],
+    "trigger_candle_time": "13:13"
+  },
+  {
+    "timestamp": "2026-12-02T13:51:00.048794-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      286,
+      287,
+      288
+    ],
+    "trigger_candle_id": 290,
+    "ce_50": 174830.0,
+    "target_price": 174730.0,
+    "stop_price": 174980.0,
+    "gap_size": 5.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [13:48, 13:49 e 13:50] (Barras #286, #287 e #288): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 174.830)",
+    "candle_times": [
+      "13:48",
+      "13:49",
+      "13:50"
+    ],
+    "trigger_candle_time": "13:52"
+  },
+  {
+    "timestamp": "2026-12-02T14:02:00.076864-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      298,
+      299,
+      300
+    ],
+    "trigger_candle_id": 301,
+    "ce_50": 174610.0,
+    "target_price": 174510.0,
+    "stop_price": 174760.0,
+    "gap_size": 175.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [14:00, 14:01 e 14:02] (Barras #298, #299 e #300): FVG Formado (Venda no 50% CE: 174.610)",
+    "candle_times": [
+      "14:00",
+      "14:01",
+      "14:02"
+    ],
+    "trigger_candle_time": "14:03"
+  },
+  {
+    "timestamp": "2026-12-02T14:09:00.045837-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      305,
+      306,
+      307
+    ],
+    "trigger_candle_id": 308,
+    "ce_50": 174460.0,
+    "target_price": 174360.0,
+    "stop_price": 174610.0,
+    "gap_size": 75.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [14:07, 14:08 e 14:09] (Barras #305, #306 e #307): FVG Formado (Venda no 50% CE: 174.460)",
+    "candle_times": [
+      "14:07",
+      "14:08",
+      "14:09"
+    ],
+    "trigger_candle_time": "14:10"
+  },
+  {
+    "timestamp": "2026-12-02T14:14:00.068702-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      310,
+      311,
+      312
+    ],
+    "trigger_candle_id": 313,
+    "ce_50": 174380.0,
+    "target_price": 174280.0,
+    "stop_price": 174530.0,
+    "gap_size": 15.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [14:12, 14:13 e 14:14] (Barras #310, #311 e #312): FVG Formado (Venda no 50% CE: 174.380)",
+    "candle_times": [
+      "14:12",
+      "14:13",
+      "14:14"
+    ],
+    "trigger_candle_time": "14:15"
+  },
+  {
+    "timestamp": "2026-12-02T14:29:00.006473-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      325,
+      326,
+      327
+    ],
+    "trigger_candle_id": 328,
+    "ce_50": 174210.0,
+    "target_price": 174110.0,
+    "stop_price": 174360.0,
+    "gap_size": 15.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [14:27, 14:28 e 14:29] (Barras #325, #326 e #327): FVG Formado (Venda no 50% CE: 174.210)",
+    "candle_times": [
+      "14:27",
+      "14:28",
+      "14:29"
+    ],
+    "trigger_candle_time": "14:30"
+  },
+  {
+    "timestamp": "2026-12-02T14:42:00.060737-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      338,
+      339,
+      340
+    ],
+    "trigger_candle_id": 341,
+    "ce_50": 174220.0,
+    "target_price": 174120.0,
+    "stop_price": 174370.0,
+    "gap_size": 25.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [14:40, 14:41 e 14:42] (Barras #338, #339 e #340): FVG Formado (Venda no 50% CE: 174.220)",
+    "candle_times": [
+      "14:40",
+      "14:41",
+      "14:42"
+    ],
+    "trigger_candle_time": "14:43"
+  },
+  {
+    "timestamp": "2026-12-02T14:43:00.037045-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      339,
+      340,
+      341
+    ],
+    "trigger_candle_id": 342,
+    "ce_50": 174185.0,
+    "target_price": 174085.0,
+    "stop_price": 174335.0,
+    "gap_size": 10.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [14:41, 14:42 e 14:43] (Barras #339, #340 e #341): FVG Formado (Venda no 50% CE: 174.185)",
+    "candle_times": [
+      "14:41",
+      "14:42",
+      "14:43"
+    ],
+    "trigger_candle_time": "14:44"
+  },
+  {
+    "timestamp": "2026-12-02T14:46:00.058683-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      342,
+      343,
+      344
+    ],
+    "trigger_candle_id": 345,
+    "ce_50": 174100.0,
+    "target_price": 174000.0,
+    "stop_price": 174250.0,
+    "gap_size": 40.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [14:44, 14:45 e 14:46] (Barras #342, #343 e #344): FVG Formado (Venda no 50% CE: 174.100)",
+    "candle_times": [
+      "14:44",
+      "14:45",
+      "14:46"
+    ],
+    "trigger_candle_time": "14:47"
+  },
+  {
+    "timestamp": "2026-12-02T15:08:00.005100-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      364,
+      365,
+      366
+    ],
+    "trigger_candle_id": 367,
+    "ce_50": 174690.0,
+    "target_price": 174590.0,
+    "stop_price": 174840.0,
+    "gap_size": 20.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [15:06, 15:07 e 15:08] (Barras #364, #365 e #366): FVG Formado (Venda no 50% CE: 174.690)",
+    "candle_times": [
+      "15:06",
+      "15:07",
+      "15:08"
+    ],
+    "trigger_candle_time": "15:09"
+  },
+  {
+    "timestamp": "2026-12-02T15:19:00.056631-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      375,
+      376,
+      377
+    ],
+    "trigger_candle_id": 378,
+    "ce_50": 174610.0,
+    "target_price": 174510.0,
+    "stop_price": 174760.0,
+    "gap_size": 40.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [15:17, 15:18 e 15:19] (Barras #375, #376 e #377): FVG Formado (Venda no 50% CE: 174.610)",
+    "candle_times": [
+      "15:17",
+      "15:18",
+      "15:19"
+    ],
+    "trigger_candle_time": "15:20"
+  },
+  {
+    "timestamp": "2026-12-02T15:32:00.037233-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      386,
+      387,
+      388
+    ],
+    "trigger_candle_id": 391,
+    "ce_50": 174720.0,
+    "target_price": 174620.0,
+    "stop_price": 174870.0,
+    "gap_size": 5.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [15:28, 15:29 e 15:30] (Barras #386, #387 e #388): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 174.720)",
+    "candle_times": [
+      "15:28",
+      "15:29",
+      "15:30"
+    ],
+    "trigger_candle_time": "15:33"
+  },
+  {
+    "timestamp": "2026-12-02T15:32:00.037233-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      387,
+      388,
+      389
+    ],
+    "trigger_candle_id": 391,
+    "ce_50": 174740.0,
+    "target_price": 174640.0,
+    "stop_price": 174890.0,
+    "gap_size": 5.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [15:29, 15:30 e 15:31] (Barras #387, #388 e #389): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 174.740)",
+    "candle_times": [
+      "15:29",
+      "15:30",
+      "15:31"
+    ],
+    "trigger_candle_time": "15:33"
+  },
+  {
+    "timestamp": "2026-12-02T15:33:00.017399-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      384,
+      385,
+      386
+    ],
+    "trigger_candle_id": 392,
+    "ce_50": 174625.0,
+    "target_price": 174525.0,
+    "stop_price": 174775.0,
+    "gap_size": 40.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [15:26, 15:27 e 15:28] (Barras #384, #385 e #386): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 174.625)",
+    "candle_times": [
+      "15:26",
+      "15:27",
+      "15:28"
+    ],
+    "trigger_candle_time": "15:34"
+  },
+  {
+    "timestamp": "2026-12-02T15:33:00.017399-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      389,
+      390,
+      391
+    ],
+    "trigger_candle_id": 392,
+    "ce_50": 174710.0,
+    "target_price": 174610.0,
+    "stop_price": 174860.0,
+    "gap_size": 65.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [15:31, 15:32 e 15:33] (Barras #389, #390 e #391): FVG Formado (Venda no 50% CE: 174.710)",
+    "candle_times": [
+      "15:31",
+      "15:32",
+      "15:33"
+    ],
+    "trigger_candle_time": "15:34"
+  },
+  {
+    "timestamp": "2026-12-02T15:34:00.025887-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      390,
+      391,
+      392
+    ],
+    "trigger_candle_id": 393,
+    "ce_50": 174635.0,
+    "target_price": 174535.0,
+    "stop_price": 174785.0,
+    "gap_size": 60.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [15:32, 15:33 e 15:34] (Barras #390, #391 e #392): FVG Formado (Venda no 50% CE: 174.635)",
+    "candle_times": [
+      "15:32",
+      "15:33",
+      "15:34"
+    ],
+    "trigger_candle_time": "15:35"
+  },
+  {
+    "timestamp": "2026-12-02T15:44:00.055221-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      400,
+      401,
+      402
+    ],
+    "trigger_candle_id": 403,
+    "ce_50": 174620.0,
+    "target_price": 174520.0,
+    "stop_price": 174770.0,
+    "gap_size": 30.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [15:42, 15:43 e 15:44] (Barras #400, #401 e #402): FVG Formado (Venda no 50% CE: 174.620)",
+    "candle_times": [
+      "15:42",
+      "15:43",
+      "15:44"
+    ],
+    "trigger_candle_time": "15:45"
+  },
+  {
+    "timestamp": "2026-12-02T15:46:00.060981-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      402,
+      403,
+      404
+    ],
+    "trigger_candle_id": 405,
+    "ce_50": 174560.0,
+    "target_price": 174460.0,
+    "stop_price": 174710.0,
+    "gap_size": 25.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [15:44, 15:45 e 15:46] (Barras #402, #403 e #404): FVG Formado (Venda no 50% CE: 174.560)",
+    "candle_times": [
+      "15:44",
+      "15:45",
+      "15:46"
+    ],
+    "trigger_candle_time": "15:47"
+  },
+  {
+    "timestamp": "2026-12-02T15:55:00.003424-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      411,
+      412,
+      413
+    ],
+    "trigger_candle_id": 414,
+    "ce_50": 174750.0,
+    "target_price": 174650.0,
+    "stop_price": 174900.0,
+    "gap_size": 20.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [15:53, 15:54 e 15:55] (Barras #411, #412 e #413): FVG Formado (Venda no 50% CE: 174.750)",
+    "candle_times": [
+      "15:53",
+      "15:54",
+      "15:55"
+    ],
+    "trigger_candle_time": "15:56"
+  },
+  {
+    "timestamp": "2026-12-02T15:58:00.030937-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      414,
+      415,
+      416
+    ],
+    "trigger_candle_id": 417,
+    "ce_50": 174700.0,
+    "target_price": 174600.0,
+    "stop_price": 174850.0,
+    "gap_size": 25.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [15:56, 15:57 e 15:58] (Barras #414, #415 e #416): FVG Formado (Venda no 50% CE: 174.700)",
+    "candle_times": [
+      "15:56",
+      "15:57",
+      "15:58"
+    ],
+    "trigger_candle_time": "15:59"
+  },
+  {
+    "timestamp": "2026-12-02T16:18:00.019004-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      434,
+      435,
+      436
+    ],
+    "trigger_candle_id": 437,
+    "ce_50": 174680.0,
+    "target_price": 174580.0,
+    "stop_price": 174830.0,
+    "gap_size": 10.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:16, 16:17 e 16:18] (Barras #434, #435 e #436): FVG Formado (Venda no 50% CE: 174.680)",
+    "candle_times": [
+      "16:16",
+      "16:17",
+      "16:18"
+    ],
+    "trigger_candle_time": "16:19"
+  },
+  {
+    "timestamp": "2026-12-02T16:28:00.057358-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      444,
+      445,
+      446
+    ],
+    "trigger_candle_id": 447,
+    "ce_50": 174580.0,
+    "target_price": 174480.0,
+    "stop_price": 174730.0,
+    "gap_size": 15.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:26, 16:27 e 16:28] (Barras #444, #445 e #446): FVG Formado (Venda no 50% CE: 174.580)",
+    "candle_times": [
+      "16:26",
+      "16:27",
+      "16:28"
+    ],
+    "trigger_candle_time": "16:29"
+  },
+  {
+    "timestamp": "2026-12-02T16:33:00.018626-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      449,
+      450,
+      451
+    ],
+    "trigger_candle_id": 452,
+    "ce_50": 174600.0,
+    "target_price": 174500.0,
+    "stop_price": 174750.0,
+    "gap_size": 15.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:31, 16:32 e 16:33] (Barras #449, #450 e #451): FVG Formado (Venda no 50% CE: 174.600)",
+    "candle_times": [
+      "16:31",
+      "16:32",
+      "16:33"
+    ],
+    "trigger_candle_time": "16:34"
+  },
+  {
+    "timestamp": "2026-12-02T16:41:00.081007-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      457,
+      458,
+      459
+    ],
+    "trigger_candle_id": 460,
+    "ce_50": 174470.0,
+    "target_price": 174370.0,
+    "stop_price": 174620.0,
+    "gap_size": 55.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:39, 16:40 e 16:41] (Barras #457, #458 e #459): FVG Formado (Venda no 50% CE: 174.470)",
+    "candle_times": [
+      "16:39",
+      "16:40",
+      "16:41"
+    ],
+    "trigger_candle_time": "16:42"
+  },
+  {
+    "timestamp": "2026-12-02T16:43:00.020508-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      459,
+      460,
+      461
+    ],
+    "trigger_candle_id": 462,
+    "ce_50": 174350.0,
+    "target_price": 174250.0,
+    "stop_price": 174500.0,
+    "gap_size": 10.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:41, 16:42 e 16:43] (Barras #459, #460 e #461): FVG Formado (Venda no 50% CE: 174.350)",
+    "candle_times": [
+      "16:41",
+      "16:42",
+      "16:43"
+    ],
+    "trigger_candle_time": "16:44"
+  },
+  {
+    "timestamp": "2026-12-02T16:44:00.037634-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      460,
+      461,
+      462
+    ],
+    "trigger_candle_id": 463,
+    "ce_50": 174300.0,
+    "target_price": 174200.0,
+    "stop_price": 174450.0,
+    "gap_size": 80.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:42, 16:43 e 16:44] (Barras #460, #461 e #462): FVG Formado (Venda no 50% CE: 174.300)",
+    "candle_times": [
+      "16:42",
+      "16:43",
+      "16:44"
+    ],
+    "trigger_candle_time": "16:45"
+  },
+  {
+    "timestamp": "2026-12-02T16:48:00.000266-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      464,
+      465,
+      466
+    ],
+    "trigger_candle_id": 467,
+    "ce_50": 174100.0,
+    "target_price": 174000.0,
+    "stop_price": 174250.0,
+    "gap_size": 100.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:46, 16:47 e 16:48] (Barras #464, #465 e #466): FVG Formado (Venda no 50% CE: 174.100)",
+    "candle_times": [
+      "16:46",
+      "16:47",
+      "16:48"
+    ],
+    "trigger_candle_time": "16:49"
+  },
+  {
+    "timestamp": "2026-12-02T16:49:00.044556-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      165,
+      166,
+      167
+    ],
+    "trigger_candle_id": 468,
+    "ce_50": 173890.0,
+    "target_price": 173790.0,
+    "stop_price": 174040.0,
+    "gap_size": 120.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [11:47, 11:48 e 11:49] (Barras #165, #166 e #167): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 173.890)",
+    "candle_times": [
+      "11:47",
+      "11:48",
+      "11:49"
+    ],
+    "trigger_candle_time": "16:50"
+  },
+  {
+    "timestamp": "2026-12-02T16:50:00.048141-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      466,
+      467,
+      468
+    ],
+    "trigger_candle_id": 469,
+    "ce_50": 173940.0,
+    "target_price": 173840.0,
+    "stop_price": 174090.0,
+    "gap_size": 125.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:48, 16:49 e 16:50] (Barras #466, #467 e #468): FVG Formado (Venda no 50% CE: 173.940)",
+    "candle_times": [
+      "16:48",
+      "16:49",
+      "16:50"
+    ],
+    "trigger_candle_time": "16:51"
+  },
+  {
+    "timestamp": "2026-12-02T16:59:00.045483-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      475,
+      476,
+      477
+    ],
+    "trigger_candle_id": 478,
+    "ce_50": 174010.0,
+    "target_price": 173910.0,
+    "stop_price": 174160.0,
+    "gap_size": 15.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:57, 16:58 e 16:59] (Barras #475, #476 e #477): FVG Formado (Venda no 50% CE: 174.010)",
+    "candle_times": [
+      "16:57",
+      "16:58",
+      "16:59"
+    ],
+    "trigger_candle_time": "17:00"
+  },
+  {
+    "timestamp": "2026-12-02T17:00:00.037259-03:00",
+    "signal_type": "IFVG_INVERTED",
+    "direction": "SHORT",
+    "candle_ids": [
+      470,
+      471,
+      472
+    ],
+    "trigger_candle_id": 479,
+    "ce_50": 173945.0,
+    "target_price": 173845.0,
+    "stop_price": 174095.0,
+    "gap_size": 40.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:52, 16:53 e 16:54] (Barras #470, #471 e #472): iFVG INVERTIDO para VENDA (Reteste no 50% CE: 173.945)",
+    "candle_times": [
+      "16:52",
+      "16:53",
+      "16:54"
+    ],
+    "trigger_candle_time": "17:01"
+  },
+  {
+    "timestamp": "2026-12-02T17:00:00.037259-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      476,
+      477,
+      478
+    ],
+    "trigger_candle_id": 479,
+    "ce_50": 173980.0,
+    "target_price": 173880.0,
+    "stop_price": 174130.0,
+    "gap_size": 25.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:58, 16:59 e 17:00] (Barras #476, #477 e #478): FVG Formado (Venda no 50% CE: 173.980)",
+    "candle_times": [
+      "16:58",
+      "16:59",
+      "17:00"
+    ],
+    "trigger_candle_time": "17:01"
+  },
+  {
+    "timestamp": "2026-12-02T17:01:00.002603-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      477,
+      478,
+      479
+    ],
+    "trigger_candle_id": 480,
+    "ce_50": 173930.0,
+    "target_price": 173830.0,
+    "stop_price": 174080.0,
+    "gap_size": 40.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [16:59, 17:00 e 17:01] (Barras #477, #478 e #479): FVG Formado (Venda no 50% CE: 173.930)",
+    "candle_times": [
+      "16:59",
+      "17:00",
+      "17:01"
+    ],
+    "trigger_candle_time": "17:02"
+  },
+  {
+    "timestamp": "2026-12-02T17:08:00.082907-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      484,
+      485,
+      486
+    ],
+    "trigger_candle_id": 487,
+    "ce_50": 173865.0,
+    "target_price": 173765.0,
+    "stop_price": 174015.0,
+    "gap_size": 10.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [17:06, 17:07 e 17:08] (Barras #484, #485 e #486): FVG Formado (Venda no 50% CE: 173.865)",
+    "candle_times": [
+      "17:06",
+      "17:07",
+      "17:08"
+    ],
+    "trigger_candle_time": "17:09"
+  },
+  {
+    "timestamp": "2026-12-02T17:10:00.036493-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      486,
+      487,
+      488
+    ],
+    "trigger_candle_id": 489,
+    "ce_50": 173790.0,
+    "target_price": 173690.0,
+    "stop_price": 173940.0,
+    "gap_size": 35.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [17:08, 17:09 e 17:10] (Barras #486, #487 e #488): FVG Formado (Venda no 50% CE: 173.790)",
+    "candle_times": [
+      "17:08",
+      "17:09",
+      "17:10"
+    ],
+    "trigger_candle_time": "17:11"
+  },
+  {
+    "timestamp": "2026-12-02T17:22:00.009467-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      498,
+      499,
+      500
+    ],
+    "trigger_candle_id": 501,
+    "ce_50": 173710.0,
+    "target_price": 173610.0,
+    "stop_price": 173860.0,
+    "gap_size": 20.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [17:20, 17:21 e 17:22] (Barras #498, #499 e #500): FVG Formado (Venda no 50% CE: 173.710)",
+    "candle_times": [
+      "17:20",
+      "17:21",
+      "17:22"
+    ],
+    "trigger_candle_time": "17:23"
+  },
+  {
+    "timestamp": "2026-12-02T17:31:00.012428-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      507,
+      508,
+      509
+    ],
+    "trigger_candle_id": 510,
+    "ce_50": 173640.0,
+    "target_price": 173540.0,
+    "stop_price": 173790.0,
+    "gap_size": 45.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [17:29, 17:30 e 17:31] (Barras #507, #508 e #509): FVG Formado (Venda no 50% CE: 173.640)",
+    "candle_times": [
+      "17:29",
+      "17:30",
+      "17:31"
+    ],
+    "trigger_candle_time": "17:32"
+  },
+  {
+    "timestamp": "2026-12-02T17:37:00.002083-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      513,
+      514,
+      515
+    ],
+    "trigger_candle_id": 516,
+    "ce_50": 173715.0,
+    "target_price": 173615.0,
+    "stop_price": 173865.0,
+    "gap_size": 30.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [17:35, 17:36 e 17:37] (Barras #513, #514 e #515): FVG Formado (Venda no 50% CE: 173.715)",
+    "candle_times": [
+      "17:35",
+      "17:36",
+      "17:37"
+    ],
+    "trigger_candle_time": "17:38"
+  },
+  {
+    "timestamp": "2026-12-02T17:40:00.076903-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      516,
+      517,
+      518
+    ],
+    "trigger_candle_id": 519,
+    "ce_50": 173630.0,
+    "target_price": 173530.0,
+    "stop_price": 173780.0,
+    "gap_size": 15.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [17:38, 17:39 e 17:40] (Barras #516, #517 e #518): FVG Formado (Venda no 50% CE: 173.630)",
+    "candle_times": [
+      "17:38",
+      "17:39",
+      "17:40"
+    ],
+    "trigger_candle_time": "17:41"
+  },
+  {
+    "timestamp": "2026-12-02T17:42:00.077573-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      518,
+      519,
+      520
+    ],
+    "trigger_candle_id": 521,
+    "ce_50": 173570.0,
+    "target_price": 173470.0,
+    "stop_price": 173720.0,
+    "gap_size": 10.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [17:40, 17:41 e 17:42] (Barras #518, #519 e #520): FVG Formado (Venda no 50% CE: 173.570)",
+    "candle_times": [
+      "17:40",
+      "17:41",
+      "17:42"
+    ],
+    "trigger_candle_time": "17:43"
+  },
+  {
+    "timestamp": "2026-12-02T17:49:00.035624-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      525,
+      526,
+      527
+    ],
+    "trigger_candle_id": 528,
+    "ce_50": 173660.0,
+    "target_price": 173560.0,
+    "stop_price": 173810.0,
+    "gap_size": 10.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [17:47, 17:48 e 17:49] (Barras #525, #526 e #527): FVG Formado (Venda no 50% CE: 173.660)",
+    "candle_times": [
+      "17:47",
+      "17:48",
+      "17:49"
+    ],
+    "trigger_candle_time": "17:50"
+  },
+  {
+    "timestamp": "2026-12-02T17:50:00.032507-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      526,
+      527,
+      528
+    ],
+    "trigger_candle_id": 529,
+    "ce_50": 173620.0,
+    "target_price": 173520.0,
+    "stop_price": 173770.0,
+    "gap_size": 30.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [17:48, 17:49 e 17:50] (Barras #526, #527 e #528): FVG Formado (Venda no 50% CE: 173.620)",
+    "candle_times": [
+      "17:48",
+      "17:49",
+      "17:50"
+    ],
+    "trigger_candle_time": "17:51"
+  },
+  {
+    "timestamp": "2026-12-02T17:55:00.035146-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      531,
+      532,
+      533
+    ],
+    "trigger_candle_id": 534,
+    "ce_50": 173560.0,
+    "target_price": 173460.0,
+    "stop_price": 173710.0,
+    "gap_size": 25.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [17:53, 17:54 e 17:55] (Barras #531, #532 e #533): FVG Formado (Venda no 50% CE: 173.560)",
+    "candle_times": [
+      "17:53",
+      "17:54",
+      "17:55"
+    ],
+    "trigger_candle_time": "17:56"
+  },
+  {
+    "timestamp": "2026-12-02T18:01:00.036635-03:00",
+    "signal_type": "FVG_DIRECT",
+    "direction": "SHORT",
+    "candle_ids": [
+      537,
+      538,
+      539
+    ],
+    "trigger_candle_id": 540,
+    "ce_50": 173580.0,
+    "target_price": 173480.0,
+    "stop_price": 173730.0,
+    "gap_size": 15.0,
+    "trend_day": "BAIXA",
+    "description": "Candles [17:59, 18:00 e 18:01] (Barras #537, #538 e #539): FVG Formado (Venda no 50% CE: 173.580)",
+    "candle_times": [
+      "17:59",
+      "18:00",
+      "18:01"
+    ],
+    "trigger_candle_time": "18:02"
   }
 ]

@@ -72,7 +72,7 @@ def main():
     print(f" 50% Equilibrium    : {niveis.dealing_range.equilibrium_50:.0f} (Regra Premium & Discount Ativa)")
     print(f" Zonas Mapeadas     : {len(niveis.zonas_fvg)} zonas de FVG/iFVG")
     print(f" Circuit Breaker    : Max {state.circuit_breaker.max_daily_stops} stops diários")
-    print(f" Trava de Horário   : 09:00 - 10:00 (OBSERVATION_ONLY) | 10:28 - 10:35 (NY Open)")
+    print(f" Trava de Horário   : DESABILITADA (Sem trava 09h-10h / NY Open)")
     print(f" Modo Operacional   : {exec_mode.value}")
     if exec_mode == ExecutionMode.COPILOT:
         print("  -> Alertas sonoros e visuais habilitados. Ordens confirmadas pelo trader.")

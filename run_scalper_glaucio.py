@@ -219,6 +219,9 @@ def main():
         pass
     parser = argparse.ArgumentParser(description="Módulo ScalperGlaucio - SMC 1 Minuto no WIN B3")
     parser.add_argument("--live", action="store_true", help="Executa conectado ao vivo no Profit via DDE")
+    parser.add_argument("--dll", action="store_true", help="Executa conectado ao vivo via ProfitDLL (ctypes, sem DDE/Excel)")
+    parser.add_argument("--dll-path", type=str, default=None, help="Caminho explícito para ProfitDLL.dll / profit.dll")
+    parser.add_argument("--skip-auth", action="store_true", default=False, help="No modo --dll, pula validação de credenciais")
     parser.add_argument("--replay", action="store_true", help="Executa replay de arquivo histórico")
     parser.add_argument("--date", type=str, default="2026-11-23", help="Data do replay (YYYY-MM-DD)")
     parser.add_argument("--file", type=str, default="C:/Users/glaci/Downloads/1.imagens/winz26_ohlcv_atual.xlsx", help="Caminho do arquivo Excel")
@@ -229,7 +232,16 @@ def main():
     args = parser.parse_args()
     symbol = resolve_symbol(args.symbol)
 
-    if args.replay or not args.live:
+    if args.dll:
+        from run_scalper_glaucio_dll import main as dll_main
+        dll_main(
+            symbol=symbol,
+            open_time_str=args.open_time,
+            dll_path=args.dll_path,
+            no_filter_trend=args.no_filter_trend,
+            skip_auth=args.skip_auth,
+        )
+    elif args.replay or not args.live:
         run_replay(args.date, args.file)
     else:
         run_live(symbol, args.open_time, filter_trend=not args.no_filter_trend)
