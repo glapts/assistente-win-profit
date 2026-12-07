@@ -28,11 +28,19 @@ class WinAnalysisAssistant:
     Suporta Mini-Índice (WIN), Mini-Dólar (WDO) e Ações (VALE3).
     """
 
-    def __init__(self, feed: BaseMarketFeed, symbol: Optional[str] = None, mode: str = "FIXO"):
+    def __init__(
+        self,
+        feed: BaseMarketFeed,
+        symbol: Optional[str] = None,
+        mode: str = "FIXO",
+        data_dir: Optional[str] = None,
+        auto_load_fvg: bool = True,
+    ):
         self.symbol = resolve_symbol(symbol)
         self.spec = get_asset_spec(self.symbol)
         self.feed = feed
         self.mode = mode.upper()
+        self.data_dir = data_dir
         
         # Componentes analíticos calibrados para o ativo
         self.structure_engine = MultiTimeframeMarketEngine(asset_spec=self.spec)
@@ -43,7 +51,7 @@ class WinAnalysisAssistant:
             min_fvg_size=self.spec.min_fvg_size,
             default_approach_radius=getattr(self.spec, 'approach_radius', 150.0),
             asset_spec=self.spec,
-            auto_load=True
+            auto_load=auto_load_fvg
         )
         self.sp500_filter = SP500MacroFilter()
         
@@ -333,11 +341,14 @@ class WinAnalysisAssistant:
         # Gravar para persistência e compartilhamento imediato
         try:
             import os, sys
-            if getattr(sys, 'frozen', False):
-                base_dir = os.path.dirname(sys.executable)
+            if self.data_dir is not None:
+                data_dir = self.data_dir
             else:
-                base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            data_dir = os.path.join(base_dir, "data")
+                if getattr(sys, 'frozen', False):
+                    base_dir = os.path.dirname(sys.executable)
+                else:
+                    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                data_dir = os.path.join(base_dir, "data")
             os.makedirs(data_dir, exist_ok=True)
             with open(os.path.join(data_dir, "latest_alert.txt"), "w", encoding="utf-8") as f:
                 f.write(alert)

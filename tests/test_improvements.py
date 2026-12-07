@@ -1,6 +1,8 @@
 import unittest
 from datetime import datetime, timedelta
+import shutil
 import sys
+import tempfile
 import os
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -15,6 +17,10 @@ from setups.setup_engine import SetupEngine
 class TestImprovements(unittest.TestCase):
     def setUp(self):
         self.base_time = datetime(2026, 11, 10, 10, 0, 0, tzinfo=TZ_BRASILIA)
+        self.tmp_dir = tempfile.mkdtemp(prefix="test_improvements_")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
 
     def test_mtf_dominance_blocks_counter_trend_box(self):
         """Valida que o Filtro MTF Dominance bloqueia compras/vendas de caixote contra a tendência macro."""
@@ -160,7 +166,12 @@ class TestImprovements(unittest.TestCase):
         from core.models import SignalSetup, SetupStatus
 
         feed = ReplayMarketFeed(symbol="WINZ26", initial_price=174000.0)
-        assistant = WinAnalysisAssistant(feed=feed, symbol="WINZ26")
+        assistant = WinAnalysisAssistant(
+            feed=feed,
+            symbol="WINZ26",
+            data_dir=self.tmp_dir,
+            auto_load_fvg=False,
+        )
         assistant.fvg_scanner.active_fvgs = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner.liquidated_archive = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner._fvg_by_id = {}
@@ -222,7 +233,12 @@ class TestImprovements(unittest.TestCase):
         from core.models import SignalSetup, SetupStatus
 
         feed = ReplayMarketFeed(symbol="WINZ26", initial_price=174000.0)
-        assistant = WinAnalysisAssistant(feed=feed, symbol="WINZ26")
+        assistant = WinAnalysisAssistant(
+            feed=feed,
+            symbol="WINZ26",
+            data_dir=self.tmp_dir,
+            auto_load_fvg=False,
+        )
         assistant.fvg_scanner.active_fvgs = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner.liquidated_archive = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner._fvg_by_id = {}
@@ -279,7 +295,12 @@ class TestImprovements(unittest.TestCase):
         from core.models import SignalSetup, SetupStatus
 
         feed = ReplayMarketFeed(symbol="WINZ26", initial_price=174000.0)
-        assistant = WinAnalysisAssistant(feed=feed, symbol="WINZ26")
+        assistant = WinAnalysisAssistant(
+            feed=feed,
+            symbol="WINZ26",
+            data_dir=self.tmp_dir,
+            auto_load_fvg=False,
+        )
         assistant.fvg_scanner.active_fvgs = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner.liquidated_archive = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner._fvg_by_id = {}
@@ -335,7 +356,12 @@ class TestImprovements(unittest.TestCase):
         from core.models import SignalSetup, SetupStatus
 
         feed = ReplayMarketFeed(symbol="WINZ26", initial_price=174000.0)
-        assistant = WinAnalysisAssistant(feed=feed, symbol="WINZ26")
+        assistant = WinAnalysisAssistant(
+            feed=feed,
+            symbol="WINZ26",
+            data_dir=self.tmp_dir,
+            auto_load_fvg=False,
+        )
         assistant.fvg_scanner.active_fvgs = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner.liquidated_archive = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner._fvg_by_id = {}
@@ -396,7 +422,12 @@ class TestImprovements(unittest.TestCase):
         from core.models import SignalSetup, SetupStatus
 
         feed = ReplayMarketFeed(symbol="WINZ26", initial_price=174000.0)
-        assistant = WinAnalysisAssistant(feed=feed, symbol="WINZ26")
+        assistant = WinAnalysisAssistant(
+            feed=feed,
+            symbol="WINZ26",
+            data_dir=self.tmp_dir,
+            auto_load_fvg=False,
+        )
         assistant.fvg_scanner.active_fvgs = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner.liquidated_archive = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner._fvg_by_id = {}
@@ -486,7 +517,12 @@ class TestImprovements(unittest.TestCase):
         from core.models import SignalSetup, SetupStatus
 
         feed = ReplayMarketFeed(symbol="WINZ26", initial_price=174000.0)
-        assistant = WinAnalysisAssistant(feed=feed, symbol="WINZ26")
+        assistant = WinAnalysisAssistant(
+            feed=feed,
+            symbol="WINZ26",
+            data_dir=self.tmp_dir,
+            auto_load_fvg=False,
+        )
         assistant.fvg_scanner.active_fvgs = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner.liquidated_archive = {tf: [] for tf in assistant.fvg_scanner.MONITORED_TIMEFRAMES}
         assistant.fvg_scanner._fvg_by_id = {}

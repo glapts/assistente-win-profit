@@ -5,6 +5,9 @@ Testes unitários para:
 2. Gatilho de Descolamento Macro (Commodities Vale/Petrobras e Dólar/DI anulam veto do S&P 500).
 """
 
+import os
+import shutil
+import tempfile
 import unittest
 from datetime import datetime, timedelta
 
@@ -28,6 +31,9 @@ from core.agents.sentinel_agent import SentinelAgent
 
 class TestCooldownAndDecoupling(unittest.TestCase):
     def setUp(self):
+        self.tmp_dir = tempfile.mkdtemp(prefix="test_cooldown_")
+        self.signals_path = os.path.join(self.tmp_dir, "sinais_copiloto.json")
+        self.runtime_state_path = os.path.join(self.tmp_dir, "runtime_state.json")
         self.dealing_range = DealingRange(
             topo_estrutural=168000.0,
             fundo_estrutural=164000.0,
@@ -51,6 +57,9 @@ class TestCooldownAndDecoupling(unittest.TestCase):
             dealing_range=self.dealing_range,
             zonas_fvg=[self.zone]
         )
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
 
     def test_smart_cooldown_lifecycle_and_clearance(self):
         """Valida que a zona cumpre 10min de repouso E 150pts de afastamento antes de rearmar."""
@@ -100,6 +109,7 @@ class TestCooldownAndDecoupling(unittest.TestCase):
                 allowed_direction="SHORT_ONLY",
                 confidence_score=0.85
             ),
+            signals_output_path=self.signals_path,
             session_storage_path=None
         )
 
@@ -130,7 +140,8 @@ class TestCooldownAndDecoupling(unittest.TestCase):
         orchestrator = Orchestrator(
             macro_agent=macro,
             basket_agent=basket,
-            sentinel_agent=sentinel
+            sentinel_agent=sentinel,
+            output_state_path=self.runtime_state_path
         )
 
         now = datetime(2026, 11, 25, 14, 30, 0)
@@ -183,6 +194,7 @@ class TestCooldownAndDecoupling(unittest.TestCase):
                 allowed_direction="BOTH",
                 confidence_score=0.85
             ),
+            signals_output_path=self.signals_path,
             session_storage_path=None
         )
         # Preenche absorção institucional compradora na defesa

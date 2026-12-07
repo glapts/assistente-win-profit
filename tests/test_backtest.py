@@ -9,6 +9,8 @@ from typing import List, Dict, Any
 from datetime import datetime, timedelta
 import sys
 import os
+import shutil
+import tempfile
 import numpy as np
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -34,11 +36,11 @@ def run_comprehensive_backtest(mode: str = "FIXO", num_sessions: int = 5):
     SLIPPAGE_POINTS = 5.0 # 1 tick de derrapagem na execução
 
     trades_history: List[Dict[str, Any]] = []
-    
+    tmp_data_dir = tempfile.mkdtemp(prefix="test_backtest_")
+
     for session_idx in range(1, num_sessions + 1):
         feed = ReplayMarketFeed(symbol="WINZ26", initial_price=171000.0 + (session_idx * 500))
-        assistant = WinAnalysisAssistant(feed=feed, mode=mode)
-        assistant.fvg_scanner.auto_load = False
+        assistant = WinAnalysisAssistant(feed=feed, mode=mode, data_dir=tmp_data_dir, auto_load_fvg=False)
         assistant.start()
 
         session_pnl_pts = 0.0
@@ -136,6 +138,8 @@ def run_comprehensive_backtest(mode: str = "FIXO", num_sessions: int = 5):
                     }
 
         assistant.stop()
+
+    shutil.rmtree(tmp_data_dir, ignore_errors=True)
 
     # Compilar Métricas Quantitativas
     total_trades = len(trades_history)

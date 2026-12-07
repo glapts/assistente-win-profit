@@ -255,7 +255,7 @@ class TestWhaleNYMonitor(unittest.TestCase):
     def test_09_staleness_filter_rejection(self):
         """Valida que ordens defasadas (antigas no tempo real) são bloqueadas com check_staleness=True."""
         from whale_ny_monitor import WhaleNYMonitor
-        monitor = WhaleNYMonitor(mode="LIVE_CLIPBOARD")
+        monitor = WhaleNYMonitor(mode="LIVE_CLIPBOARD", zones_json_path=self.fixture_zones_path)
 
         # Ordem com carimbo de 10 minutos atrás
         old_time = (datetime.now() - timedelta(minutes=10)).strftime("%H:%M:%S.000")

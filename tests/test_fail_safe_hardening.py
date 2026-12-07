@@ -393,7 +393,8 @@ class TestFailSafeHardening(unittest.TestCase):
         harness = ExecutionHarness(
             niveis_contract=contract,
             runtime_state=self.valid_runtime,
-            signals_output_path=invalid_path
+            signals_output_path=invalid_path,
+            session_storage_path=None
         )
 
         with self.assertRaises(Exception):
