@@ -1,24 +1,24 @@
 {
-  "timestamp": "2026-12-02T18:05:18.239505",
-  "state_version": 1828,
+  "timestamp": "2026-12-04T18:25:50.291668",
+  "state_version": 1902,
   "ttl_seconds": 120.0,
   "data_quality": "INTEGRITY_OK",
   "execution_mode": "COPILOT",
   "trading_enabled": true,
-  "allowed_direction": "BOTH",
+  "allowed_direction": "SHORT_ONLY",
   "min_fvg_timeframe": 15,
   "risk_mode": "NORMAL",
-  "confidence_score": 0.76,
+  "confidence_score": 0.8,
   "circuit_breaker": {
     "daily_stops_count": 0,
     "max_daily_stops": 2,
     "lockout_active": false
   },
   "macro_regime": {
-    "status": "NEUTRAL",
+    "status": "BEARISH",
     "sp500_bias": "BEARISH",
     "di_curve_bias": "STABLE",
-    "dxy_bias": "BEARISH",
+    "dxy_bias": "BULLISH",
     "event_lockout": false,
     "lockout_reason": null
   },
@@ -26,5 +26,7 @@
     "synthetic_ibov_alignment": "ALIGNED",
     "vale3_petr4_status": "POSITIVE"
   },
-  "active_vetos": []
+  "active_vetos": [
+    "VETO DE COMPRA: Aversão a Risco Global: S&P 500 (-1.72%) ou US 10Y (+0.0 bps) drenando capital emergente."
+  ]
 }
