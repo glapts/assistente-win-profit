@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-04T18:25:50.291668",
-  "state_version": 1902,
+  "timestamp": "2026-12-07T19:12:48.658393",
+  "state_version": 2062,
   "ttl_seconds": 120.0,
   "data_quality": "INTEGRITY_OK",
   "execution_mode": "COPILOT",
@@ -18,7 +18,7 @@
     "status": "BEARISH",
     "sp500_bias": "BEARISH",
     "di_curve_bias": "STABLE",
-    "dxy_bias": "BULLISH",
+    "dxy_bias": "BEARISH",
     "event_lockout": false,
     "lockout_reason": null
   },
@@ -27,6 +27,6 @@
     "vale3_petr4_status": "POSITIVE"
   },
   "active_vetos": [
-    "VETO DE COMPRA: Aversão a Risco Global: S&P 500 (-1.72%) ou US 10Y (+0.0 bps) drenando capital emergente."
+    "VETO DE COMPRA: Aversão a Risco Global: S&P 500 (-0.82%) ou US 10Y (+0.0 bps) drenando capital emergente."
   ]
 }
