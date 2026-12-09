@@ -33,6 +33,19 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
+from core.contract import resolve_symbol
+from core.smc.b3_opening_drive import (
+    WHALE_OPEN_DDE_TAGS,
+    DDEMarketSnapshot,
+    OpeningFlowSnapshot,
+    OpeningDriveAlert,
+    PostAuctionOpenDetector,
+    OpeningCandleTracker,
+    OpeningDriveDecisionEngine,
+    append_opening_alert_json,
+    build_auction_radar_summary,
+)
+
 # ---------------------------------------------------------------------------
 # CÓDIGOS DE CORES ANSI PARA O POWERSHELL
 # ---------------------------------------------------------------------------
@@ -463,7 +476,14 @@ class NYCashOpenManager:
         Retorna (Regime_ID, Descrição, Bloqueio_Ativo).
         """
         t = current_time.time()
-        
+
+        # 0. Pré-Leilão e Abertura B3 (08:55 - 09:15 BRT) — Fase 1 B3 Opening Drive
+        if dtime(8, 55) <= t < dtime(9, 0):
+            return "PRE_B3_AUCTION", "Leilão Pré-Abertura B3 (Radar PRT / QTE / FLEI)", False
+
+        if dtime(9, 0) <= t <= dtime(9, 15):
+            return "B3_OPENING_DRIVE", "Abertura B3 Ativa (Motor Ignição vs. Defesa 5m C1/C2)", False
+
         # 1. Pré-Abertura NY (11:15 - 11:29:59)
         if dtime(11, 15) <= t < dtime(11, 30):
             return "PRE_NY_OPEN", "Pré-Abertura NY / Posicionamento (Mapeando Máx/Mín da Manhã)", False
@@ -865,6 +885,82 @@ class VisualConsoleRenderer:
             f"({cluster.trades_count} negócios fatiados em 3s)"
         )
 
+    @staticmethod
+    def print_opening_alert(alert: OpeningDriveAlert):
+        def fmt_dot(val: float) -> str:
+            return f"{val:,.0f}".replace(",", ".")
+
+        if alert.state == "RADAR_1M_IMPULSE":
+            print(
+                f"\n{ANSI_BOLD}{ANSI_YELLOW}┌─ 📡 RADAR ABERTURA 1M C1 ({alert.direction}) | {alert.timestamp.strftime('%H:%M:%S')} "
+                f"| Zona: {alert.zone_id} ─┐{ANSI_RESET}"
+            )
+            for r in alert.reasons:
+                print(f"  {ANSI_YELLOW}•{ANSI_RESET} {r}")
+            print(f"{ANSI_BOLD}{ANSI_YELLOW}└{'─' * 76}┘{ANSI_RESET}\n", flush=True)
+            return
+
+        if alert.state == "EXHAUSTION_WARNING":
+            print(
+                f"\n{ANSI_BOLD}{ANSI_MAGENTA}⚠️ [EXAUSTÃO ABERTURA 5M C{alert.candle_slot} — ENTRADA BLOQUEADA]{ANSI_RESET} "
+                f"{' | '.join(alert.reasons)}\n",
+                flush=True,
+            )
+            return
+
+        if not alert.is_executable and alert.blocked_reason:
+            print(
+                f"\n{ANSI_BOLD}{ANSI_RED}🛑 [B3 OPEN BLOQUEADO — {alert.state} {alert.direction} @ {fmt_dot(alert.entry_price)}]{ANSI_RESET} "
+                f"Motivo: {alert.blocked_reason} (Score {alert.score}/100)\n",
+                flush=True,
+            )
+            return
+
+        # Som de alerta apenas para gatilhos executáveis
+        try:
+            freq = 1200 if alert.direction == "LONG" else 880
+            winsound.Beep(freq, 220)
+            winsound.Beep(freq + 220, 220)
+        except Exception:
+            pass
+
+        border = ANSI_GREEN if alert.direction == "LONG" else ANSI_RED
+        dir_bg = ANSI_BG_GREEN if alert.direction == "LONG" else ANSI_BG_RED
+        title = (
+            f"🔥 B3 OPENING DRIVE — {alert.state} (SCORE {alert.score}/100)"
+        )
+        p_entry = fmt_dot(alert.entry_price)
+        p_stop = fmt_dot(alert.stop_loss)
+        p_alvo = fmt_dot(alert.take_profit)
+        p_risk = fmt_dot(abs(alert.entry_price - alert.stop_loss))
+        p_gain = fmt_dot(abs(alert.take_profit - alert.entry_price))
+        anat = alert.candle_anatomy
+
+        print(f"\n{ANSI_BOLD}{border}╔{'═' * 78}╗{ANSI_RESET}")
+        print(f"{ANSI_BOLD}{border}║{title:^78}║{ANSI_RESET}")
+        print(f"{ANSI_BOLD}{border}╠{'═' * 78}╣{ANSI_RESET}")
+        print(f"  {ANSI_BOLD}Horário / Barra :{ANSI_RESET} {alert.timestamp.strftime('%H:%M:%S')} | 5m C{alert.candle_slot} (O:{fmt_dot(anat['open'])} H:{fmt_dot(anat['high'])} L:{fmt_dot(anat['low'])} C:{fmt_dot(anat['close'])})")
+        print(f"  {ANSI_BOLD}Ação / Direção  :{ANSI_RESET} {ANSI_BOLD}{dir_bg} {alert.direction} {ANSI_RESET}  {ANSI_YELLOW}[MÃO REDUZIDA: {alert.suggested_size_pct}% DO LOTE PADRÃO]{ANSI_RESET}")
+        print(f"  {ANSI_BOLD}PREÇO DE ENTRADA:{ANSI_RESET} {ANSI_BOLD}{p_entry}{ANSI_RESET}  (Fonte Fluxo: {ANSI_CYAN}{alert.flow_source}{ANSI_RESET})")
+        print(f"  {ANSI_BOLD}Stop Loss       :{ANSI_RESET} {ANSI_BOLD}{ANSI_RED}{p_stop} (-{p_risk} pts){ANSI_RESET}")
+        print(f"  {ANSI_BOLD}Alvo de Ganho   :{ANSI_RESET} {ANSI_BOLD}{ANSI_GREEN}{p_alvo} (+{p_gain} pts){ANSI_RESET}")
+        print(f"  {ANSI_BOLD}Zona 60m/240m   :{ANSI_RESET} {alert.zone_id} [{fmt_dot(alert.zone_bounds[0])}-{fmt_dot(alert.zone_bounds[1])}]")
+        if anat.get("avg_buy_ticket") or anat.get("avg_sell_ticket"):
+            tc = f"{anat['avg_buy_ticket']:.1f}" if anat.get("avg_buy_ticket") else "-"
+            tv = f"{anat['avg_sell_ticket']:.1f}" if anat.get("avg_sell_ticket") else "-"
+            print(f"  {ANSI_BOLD}Ticket Médio DDE:{ANSI_RESET} Compra {tc} cts/neg | Venda {tv} cts/neg | Imbal {anat.get('dde_imbalance_pct', 50):.0f}%")
+        print(f"  {ANSI_BOLD}Confluências    :{ANSI_RESET}")
+        for r in alert.reasons:
+            print(f"     • {r}")
+        if alert.warnings:
+            print(f"  {ANSI_BOLD}{ANSI_YELLOW}Avisos          :{ANSI_RESET}")
+            for w in alert.warnings:
+                print(f"     ⚠️ {w}")
+        pre_tag = "PRÉ-08:55 ✅" if alert.niveis_pre_0855 else "PÓS-08:55 ⚠️"
+        short_hash = (alert.niveis_hash or "N/D")[:12]
+        print(f"  {ANSI_DIM}Auditoria A/B   : niveis_hash={short_hash} ({pre_tag}) | Cota abertura: 1/1 usada{ANSI_RESET}")
+        print(f"{ANSI_BOLD}{border}╚{'═' * 78}╝{ANSI_RESET}\n", flush=True)
+
 
 # ---------------------------------------------------------------------------
 # 9. SERVIÇO PRINCIPAL (STANDALONE / COPILOTO)
@@ -874,16 +970,51 @@ class WhaleNYMonitor:
         self,
         mode: str = "LIVE_CLIPBOARD",
         interval: float = 1.0,
-        zones_json_path: str = "data/niveis_60m.json"
+        zones_json_path: str = "data/niveis_60m.json",
+        enable_b3_open: bool = True,
+        symbol: Optional[str] = None,
+        opening_log_path: Optional[str] = "data/sinais_whale_abertura.json",
+        require_f8_open: bool = False,
     ):
         self.mode = mode
         self.interval = interval
+        self.zones_json_path = zones_json_path
+        self.enable_b3_open = enable_b3_open
+        self.symbol = resolve_symbol(symbol or "WIN")
+        if opening_log_path:
+            self.opening_log_path = (
+                opening_log_path
+                if os.path.isabs(opening_log_path)
+                else os.path.abspath(os.path.join(BASE_DIR, opening_log_path))
+            )
+        else:
+            self.opening_log_path = None
+
         self.zones_mgr = SMCZonesManager(json_path=zones_json_path)
         self.aggregator = WhaleClusterAggregator(window_seconds=3.0)
         self.decision_engine = WhaleDecisionEngine(self.zones_mgr)
         self.cross_market = CrossMarketState()
         self.last_clipboard_content = ""
         self.processed_signatures = set()
+        self.daily_stops_count: int = 0
+        self.max_daily_stops: int = 2
+        self.circuit_breaker_active: bool = False
+        self.trading_enabled: bool = True
+        self.active_vetos: List[str] = []
+        self.runtime_stale_d1: bool = False
+
+        # Fase 1 — Motor B3 Opening Drive (09:00–09:15 BRT, híbrido DDE + F8)
+        self.opening_detector = PostAuctionOpenDetector()
+        self.opening_tracker = OpeningCandleTracker()
+        self.opening_engine = OpeningDriveDecisionEngine(require_f8=require_f8_open)
+        self._opening_lock = threading.Lock()
+        self._latest_f8_cluster: Optional[WhaleCluster] = None
+        self._opening_dde_stop = threading.Event()
+        self._opening_dde_thread: Optional[threading.Thread] = None
+        self._last_auction_radar_text: str = ""
+        self._last_auction_radar_ts: float = 0.0
+        self._duv_warned_date: Optional[Any] = None
+        self._logged_open_date: Optional[Any] = None
 
     def update_cross_market_from_runtime(self):
         """Lê o runtime_state.json e recarrega niveis_60m.json se disponível."""
@@ -913,8 +1044,238 @@ class WhaleNYMonitor:
                 )
                 self.trading_enabled = bool(st.get("trading_enabled", True))
                 self.active_vetos = st.get("active_vetos", [])
+                ts_raw = st.get("timestamp")
+                stale_d1 = False
+                if ts_raw:
+                    try:
+                        st_dt = datetime.fromisoformat(ts_raw)
+                        now_dt = datetime.now()
+                        stale_d1 = (st_dt.date() < now_dt.date()) or (now_dt.time() < dtime(9, 5))
+                    except Exception:
+                        stale_d1 = False
+                self.runtime_stale_d1 = stale_d1
             except Exception:
                 pass
+
+    def ingest_opening_snapshot(
+        self,
+        snap: DDEMarketSnapshot,
+        emit_console: bool = True,
+        persist: bool = True,
+    ) -> List[OpeningDriveAlert]:
+        """
+        Processa um snapshot DDE para o regime B3_OPENING_DRIVE (08:55–09:15).
+        Seguro para uso em thread DDE e em testes unitários/replay offline.
+        """
+        if not self.enable_b3_open:
+            return []
+
+        emitted: List[OpeningDriveAlert] = []
+        now = snap.timestamp
+        today = now.date()
+        t = now.time()
+
+        with self._opening_lock:
+            # Registra hash SHA-256 das zonas (prioriza snapshot pré-08:55)
+            if (
+                self.opening_engine.snapshot_meta is None
+                or self.opening_engine.snapshot_meta.get("frozen_at", "")[:10] != today.isoformat()
+            ):
+                self.opening_engine.register_zones_snapshot(self.zones_mgr.json_path, ref_time=now)
+
+            # Aviso de rolagem automático via DUV <= 2
+            if snap.duv is not None and snap.duv <= 2 and self._duv_warned_date != today:
+                self._duv_warned_date = today
+                if emit_console:
+                    print(
+                        f"\n{ANSI_BOLD}{ANSI_YELLOW}⚠️ [ROLAGEM DDE] {self.symbol} vence em {snap.duv} dia(s) útil(eis)! "
+                        f"Verifique o contrato seguinte e os níveis 60m.{ANSI_RESET}\n",
+                        flush=True,
+                    )
+
+            # Pré-abertura (< 09:00): semeia D-1 e imprime radar de leilão (08:55–08:59:59)
+            if t < dtime(9, 0):
+                self.opening_detector.update(snap)
+                self.opening_tracker.seed_premarket_accumulators(snap)
+                if t >= dtime(8, 55) and emit_console:
+                    summary = build_auction_radar_summary(snap, self.zones_mgr.zones, symbol=self.symbol)
+                    t_mono = time.time()
+                    if summary and (summary != self._last_auction_radar_text or (t_mono - self._last_auction_radar_ts) >= 15.0):
+                        self._last_auction_radar_text = summary
+                        self._last_auction_radar_ts = t_mono
+                        print(f"[{now.strftime('%H:%M:%S')}] {ANSI_CYAN}[LEILÃO B3]{ANSI_RESET} {summary}", flush=True)
+                return emitted
+
+            if t > dtime(9, 15, 30):
+                return emitted
+
+            is_open, open_price, reason = self.opening_detector.update(snap)
+            if not is_open:
+                return emitted
+
+            if self._logged_open_date != today:
+                self._logged_open_date = today
+                if emit_console and open_price:
+                    op_fmt = f"{open_price:,.0f}".replace(",", ".")
+                    ot_str = self.opening_detector.actual_open_time.strftime("%H:%M") if self.opening_detector.actual_open_time else now.strftime("%H:%M")
+                    gap_txt = ""
+                    if snap.fec and snap.fec > 0:
+                        gap_txt = f" | GAP {open_price - snap.fec:+.0f} pts"
+                    print(
+                        f"\n[{now.strftime('%H:%M:%S')}] {ANSI_BOLD}{ANSI_GREEN}🔔 [ABERTURA REAL B3 DETECTADA]{ANSI_RESET} "
+                        f"{self.symbol} abriu em {ANSI_BOLD}{op_fmt}{ANSI_RESET} ({ot_str}){gap_txt} [{reason}]\n",
+                        flush=True,
+                    )
+
+            closed_candles = self.opening_tracker.update_snapshot(snap, true_open_price=open_price)
+            latest_cluster = self._latest_f8_cluster
+
+            for candle in closed_candles:
+                flow = OpeningFlowSnapshot.from_candle_and_cluster(
+                    candle=candle,
+                    cluster=latest_cluster,
+                    now=now,
+                )
+                alert: Optional[OpeningDriveAlert] = None
+                if candle.timeframe == 1 and candle.slot_index == 1:
+                    alert = self.opening_engine.evaluate_1m_c1(
+                        candle=candle,
+                        raw_zones=self.zones_mgr.zones,
+                        flow=flow,
+                        now=candle.close_time,
+                    )
+                elif candle.timeframe == 5 and candle.slot_index in (1, 2):
+                    cand_dir = "LONG" if candle.direction == "BULLISH" else "SHORT"
+                    m_pts, m_desc = self.cross_market.evaluate_alignment(cand_dir) if candle.direction != "DOJI" else (0, "")
+                    alert = self.opening_engine.evaluate_5m_candle(
+                        candle=candle,
+                        raw_zones=self.zones_mgr.zones,
+                        flow=flow,
+                        cross_market_pts_raw=m_pts,
+                        cross_market_desc=m_desc,
+                        now=candle.close_time,
+                        daily_stops_count=self.daily_stops_count,
+                        circuit_breaker_active=self.circuit_breaker_active,
+                        prev_5m_c1=self.opening_tracker.c1_5m if candle.slot_index == 2 else None,
+                        runtime_stale_d1=self.runtime_stale_d1,
+                    )
+
+                if alert is not None:
+                    emitted.append(alert)
+                    if emit_console:
+                        VisualConsoleRenderer.print_opening_alert(alert)
+                    if persist and self.opening_log_path:
+                        append_opening_alert_json(
+                            self.opening_log_path,
+                            alert,
+                            snapshot_meta=self.opening_engine.snapshot_meta,
+                        )
+
+        return emitted
+
+    def _start_b3_open_dde_thread(self):
+        """Poller DDE leve em background focado na janela 08:50–09:16 BRT."""
+        if not self.enable_b3_open or (self._opening_dde_thread and self._opening_dde_thread.is_alive()):
+            return
+        self._opening_dde_stop.clear()
+
+        def worker():
+            try:
+                from ctypes import wintypes
+                from feeds.dde_feed import configure_ddeml_user32, PFNCALLBACK
+                user32 = ctypes.windll.user32
+                configure_ddeml_user32(user32)
+                hwinsta = user32.OpenWindowStationW("winsta0", False, 0x37F)
+                if hwinsta:
+                    user32.SetProcessWindowStation(hwinsta)
+                hdesk = user32.OpenDesktopW("default", 0, False, 0x1FF)
+                if hdesk:
+                    user32.SetThreadDesktop(hdesk)
+
+                cb_func = PFNCALLBACK(lambda *args: 0)
+                id_inst = wintypes.DWORD(0)
+                if user32.DdeInitializeW(ctypes.byref(id_inst), cb_func, 0, 0) != 0:
+                    return
+
+                cp_uni = 1200
+                xtyp_req = 0x20B0
+                cf_text = 1
+                hsz_srv = user32.DdeCreateStringHandleW(id_inst.value, "profitchart", cp_uni)
+                hsz_top = user32.DdeCreateStringHandleW(id_inst.value, "cot", cp_uni)
+                hconv = None
+
+                def q_item(tag: str) -> Optional[str]:
+                    nonlocal hconv
+                    if not hconv:
+                        return None
+                    hi = user32.DdeCreateStringHandleW(id_inst.value, f"{self.symbol}.{tag}", cp_uni)
+                    pdw = wintypes.DWORD(0)
+                    hd = user32.DdeClientTransaction(None, 0, hconv, hi, cf_text, xtyp_req, 150, ctypes.byref(pdw))
+                    val = None
+                    if hd:
+                        sz = user32.DdeGetData(hd, None, 0, 0)
+                        if sz > 0:
+                            buf = ctypes.create_string_buffer(sz)
+                            user32.DdeGetData(hd, buf, sz, 0)
+                            val = buf.value.decode("latin-1", errors="replace").strip()
+                        user32.DdeFreeDataHandle(hd)
+                    user32.DdeFreeStringHandle(id_inst.value, hi)
+                    return val
+
+                try:
+                    while not self._opening_dde_stop.is_set():
+                        now = datetime.now()
+                        t = now.time()
+                        # Fora da janela 08:50–09:16 fica em repouso (~0% CPU)
+                        if t < dtime(8, 50) or t > dtime(9, 16):
+                            if hconv:
+                                try:
+                                    user32.DdeDisconnect(hconv)
+                                except Exception:
+                                    pass
+                                hconv = None
+                            self._opening_dde_stop.wait(10.0)
+                            continue
+
+                        if not hconv:
+                            hconv = user32.DdeConnect(id_inst.value, hsz_srv, hsz_top, None)
+                            if not hconv:
+                                self._opening_dde_stop.wait(2.0)
+                                continue
+
+                        raw = {tag: q_item(tag) for tag in WHALE_OPEN_DDE_TAGS}
+                        if raw.get("ULT") or raw.get("PRT"):
+                            snap = DDEMarketSnapshot.from_raw_dict(raw, timestamp=now)
+                            self.ingest_opening_snapshot(snap, emit_console=True, persist=True)
+                        else:
+                            # Reconecta se o Profit tiver reiniciado
+                            try:
+                                user32.DdeDisconnect(hconv)
+                            except Exception:
+                                pass
+                            hconv = None
+
+                        sleep_s = 0.25 if dtime(9, 0) <= t <= dtime(9, 15, 30) else 2.0
+                        self._opening_dde_stop.wait(sleep_s)
+                finally:
+                    if hconv:
+                        try:
+                            user32.DdeDisconnect(hconv)
+                        except Exception:
+                            pass
+                    user32.DdeFreeStringHandle(id_inst.value, hsz_srv)
+                    user32.DdeFreeStringHandle(id_inst.value, hsz_top)
+                    user32.DdeUninitialize(id_inst.value)
+            except Exception:
+                # Fallback silencioso se DDE estiver indisponível
+                pass
+
+        self._opening_dde_thread = threading.Thread(
+            target=worker,
+            name="WhaleB3OpenDDE",
+            daemon=True,
+        )
+        self._opening_dde_thread.start()
 
     def process_text_payload(
         self,
@@ -979,6 +1340,10 @@ class WhaleNYMonitor:
             # Agregação em janela de 3s
             cluster = self.aggregator.add_trade(record)
             if cluster:
+                # Armazena último cluster F8 para fusão híbrida no B3 Opening Drive
+                with self._opening_lock:
+                    self._latest_f8_cluster = cluster
+
                 # 1. Imprime o log de fluxo fatiado primeiro
                 VisualConsoleRenderer.print_cluster_log(cluster, record.price)
 
@@ -991,6 +1356,15 @@ class WhaleNYMonitor:
                 )
 
                 if alert:
+                    # Supressão de conflito durante 09:00–09:15 (ex.: evita LONG e SHORT simultâneos)
+                    if self.enable_b3_open and self.opening_engine.is_in_opening_window(record.timestamp):
+                        suppressed, sup_msg = self.opening_engine.is_suppressed_opposite(
+                            record.price, alert.direction, record.timestamp
+                        )
+                        if suppressed:
+                            print(f"\n{ANSI_BOLD}{ANSI_YELLOW}🛡️ [{sup_msg}]{ANSI_RESET}\n")
+                            continue
+
                     if getattr(self, "circuit_breaker_active", False):
                         daily_s = getattr(self, "daily_stops_count", 0)
                         max_s = getattr(self, "max_daily_stops", 2)
@@ -1026,12 +1400,18 @@ class WhaleNYMonitor:
         if enable_f8:
             start_f8_hotkey_listener(on_f8_trigger)
 
-        VisualConsoleRenderer.print_header("WHALE FLOW US & NY CASH OPEN (11:30 BRT) — MONITOR ATIVO")
-        print(f" {ANSI_BOLD}Modo Operacional :{ANSI_RESET} Leitura Contínua da Área de Transferência (Clipboard)")
+        if self.enable_b3_open:
+            self.opening_engine.register_zones_snapshot(self.zones_mgr.json_path, ref_time=datetime.now())
+            self._start_b3_open_dde_thread()
+
+        VisualConsoleRenderer.print_header("WHALE FLOW US & B3/NY OPEN MONITOR — ATIVO")
+        print(f" {ANSI_BOLD}Modo Operacional :{ANSI_RESET} Híbrido DDE Automático + Clipboard (Área de Transferência)")
         print(f" {ANSI_BOLD}Atalho Rápido F8 :{ANSI_RESET} Pressione {ANSI_BOLD}{ANSI_CYAN}F8{ANSI_RESET} a qualquer momento para copiar negócios do Times & Trades com 1 clique!")
         print(f" {ANSI_BOLD}Instrução Manual :{ANSI_RESET} Selecione negócios na aba 'Ordem Original' e tecle F8 ou Ctrl+C.")
         print(f" {ANSI_BOLD}Filtro Anti-Atraso :{ANSI_RESET} Bloqueio automático de trades com mais de 3 minutos de defasagem.")
         print(f" {ANSI_BOLD}Zonas Mapeadas   :{ANSI_RESET} {len(self.zones_mgr.zones)} zonas SMC carregadas de data/niveis_60m.json")
+        b3_status = f"ATIVO ({self.symbol} | Radar 1m + Ignição/Defesa 5m | Máx 1 sinal | 50% mão)" if self.enable_b3_open else "DESATIVADO (--no-b3-open)"
+        print(f" {ANSI_BOLD}Abertura B3 09h  :{ANSI_RESET} {b3_status}")
         print(f" {ANSI_BOLD}Abertura NY      :{ANSI_RESET} 11h30 BRT (Trava de leilão 11:30–11:33 / Fluxo livre 11:33–12:30)")
         print(f"{ANSI_CYAN}{'─' * 80}{ANSI_RESET}\n")
 
@@ -1082,6 +1462,7 @@ class WhaleNYMonitor:
             except KeyboardInterrupt:
                 now_ts = datetime.now()
                 if last_interrupt_ts and (now_ts - last_interrupt_ts).total_seconds() < 2.5:
+                    self._opening_dde_stop.set()
                     print(f"\n{ANSI_YELLOW}[WHALE MONITOR] Monitoramento encerrado pelo operador (confirmação recebida).{ANSI_RESET}")
                     break
                 else:
@@ -1134,12 +1515,21 @@ def main():
     parser.add_argument("--mode", choices=["LIVE_CLIPBOARD", "DEMO"], default="LIVE_CLIPBOARD", help="Modo de execução")
     parser.add_argument("--demo", action="store_true", help="Executa simulação de homologação")
     parser.add_argument("--no-f8", action="store_true", help="Desativa listener F8 interno (quando f8_hotkey_service.py está ativo)")
+    parser.add_argument("--no-b3-open", action="store_true", help="Desativa motor B3 Opening Drive (09:00–09:15) via DDE")
+    parser.add_argument("--require-f8-open", action="store_true", help="Exige cluster F8 obrigatório também na abertura B3")
+    parser.add_argument("--symbol", type=str, default=None, help="Ticker monitorado no DDE de abertura (padrão: contrato WIN ativo)")
     args = parser.parse_args()
 
     if args.demo or args.mode == "DEMO":
         run_demo_simulation()
     else:
-        monitor = WhaleNYMonitor(mode="LIVE_CLIPBOARD", interval=1.0)
+        monitor = WhaleNYMonitor(
+            mode="LIVE_CLIPBOARD",
+            interval=1.0,
+            enable_b3_open=not args.no_b3_open,
+            symbol=args.symbol,
+            require_f8_open=args.require_f8_open,
+        )
         monitor.run_live_clipboard_loop(enable_f8=not args.no_f8)
 
 

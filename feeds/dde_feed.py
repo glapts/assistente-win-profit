@@ -432,29 +432,93 @@ class ProfitDDEFeed(BaseMarketFeed):
                 self.health.error_message = f"Tentando reconectar ao Profit Pro ({hex(err)})..."
                 return False
 
+        from core.smc.b3_opening_drive import DDEMarketSnapshot, PostAuctionOpenDetector
+
         active_1m_candle: Optional[Candle] = None
         current_minute_tag: Optional[int] = None
         consecutive_failures = 0
         last_reconnect_time = 0.0
         session_started = False
+        session_closed_for_day = False
+        pending_first_open: Optional[float] = None
         open_cutoff = self.market_open_time or dt_time(9, 3)
+        open_detector = PostAuctionOpenDetector(fallback_open_time=open_cutoff)
+        last_premarket_poll = 0.0
+        last_fresh_check_time = 0.0
+        last_session_date = None
+
+        def poll_open_snapshot(ts_naive: datetime) -> DDEMarketSnapshot:
+            raw = {
+                "ULT": query_item_fast(f"{self.symbol}.ULT"),
+                "ABE": query_item_fast(f"{self.symbol}.ABE"),
+                "NEG": query_item_fast(f"{self.symbol}.NEG"),
+                "DAT": query_item_fast(f"{self.symbol}.DAT"),
+                "HOR": query_item_fast(f"{self.symbol}.HOR"),
+                "FLEI": query_item_fast(f"{self.symbol}.FLEI"),
+                "PRT": query_item_fast(f"{self.symbol}.PRT"),
+                "QTE": query_item_fast(f"{self.symbol}.QTE"),
+            }
+            return DDEMarketSnapshot.from_raw_dict(raw, timestamp=ts_naive)
 
         while self.running:
             try:
                 now = datetime.now(TZ_BRASILIA)
+                now_naive = now.replace(tzinfo=None)
 
-                # Se antes das 09h00, aguarda início das negociações
+                # Reset automático na virada de dia
+                if last_session_date is not None and now.date() != last_session_date:
+                    session_started = False
+                    session_closed_for_day = False
+                    pending_first_open = None
+                    active_1m_candle = None
+                    current_minute_tag = None
+                    open_detector.reset_for_day(now.date())
+                last_session_date = now.date()
+
+                # Se antes das 09h00, coleta referência de D-1 (baixa frequência) e aguarda
                 if now.hour < 9:
+                    t_mono = time.time()
+                    if t_mono - last_premarket_poll >= 2.0:
+                        last_premarket_poll = t_mono
+                        if hconv:
+                            snap_pre = poll_open_snapshot(now_naive)
+                            open_detector.update(snap_pre)
                     time.sleep(0.5)
                     continue
 
-                # Filtro de leilão de abertura (09h00 até abertura efetiva / market_open_time):
-                # Evita formar candles falsos com preço teórico ou fechamento anterior durante o leilão.
+                # Após encerramento confirmado (HOR/NEG congelados pós-18:25), aguarda em standby
+                if session_closed_for_day:
+                    time.sleep(2.0)
+                    continue
+
+                # Filtro real de leilão de abertura (DAT, HOR, FLEI, PRT/QTE, ABE, NEG + fallback):
+                # Elimina abertura fantasma com fechamento de D-1 e respeita prorrogações de leilão.
                 if not session_started:
-                    if now.time() < open_cutoff:
+                    if not hconv:
+                        t_now = time.time()
+                        if t_now - last_reconnect_time >= 2.5:
+                            last_reconnect_time = t_now
+                            reconnect_dde()
                         time.sleep(0.25)
                         continue
+                    snap_open = poll_open_snapshot(now_naive)
+                    is_open, true_open, reason = open_detector.update(snap_open)
+                    if not is_open:
+                        time.sleep(0.20)
+                        continue
+                    # Se o terminal foi aberto já depois do pregão encerrado (ex.: à noite)
+                    if now_naive.time() >= dt_time(18, 25) and not open_detector.is_fresh_market_activity(snap_open):
+                        session_closed_for_day = True
+                        time.sleep(2.0)
+                        continue
                     session_started = True
+                    pending_first_open = true_open
+                    if self.market_open_time is None and open_detector.actual_open_time is not None:
+                        self.actual_market_open = open_detector.actual_open_time
+                    if true_open:
+                        op_fmt = f"{true_open:,.0f}".replace(",", ".")
+                        ot_str = (self.actual_market_open or open_detector.actual_open_time or now_naive.time()).strftime("%H:%M")
+                        print(f"[DDE_LIGHT] 🔔 Abertura real detectada: {self.symbol} @ {op_fmt} ({ot_str}) [{reason}]", flush=True)
 
                 t0 = time.perf_counter()
                 val_str = query_item_fast(f"{self.symbol}.ULT")
@@ -493,14 +557,16 @@ class ProfitDDEFeed(BaseMarketFeed):
                 # Agregação determinística minuto a minuto sincronizada com o relógio B3
                 min_tag = (now.hour * 60) + now.minute
                 if current_minute_tag is None:
+                    first_o = pending_first_open if (pending_first_open and pending_first_open > 0) else price
+                    pending_first_open = None
                     current_minute_tag = min_tag
                     active_1m_candle = Candle(
                         timeframe=1,
                         open_time=now,
                         close_time=now,
-                        open=price,
-                        high=price,
-                        low=price,
+                        open=first_o,
+                        high=max(first_o, price),
+                        low=min(first_o, price),
                         close=price,
                         volume=1.0,
                         trades_count=1,
@@ -516,6 +582,40 @@ class ProfitDDEFeed(BaseMarketFeed):
                                 self.on_candle_callback(active_1m_candle)
                             except Exception as cb_err:
                                 print(f"[{now.strftime('%H:%M:%S')}] Erro ao despachar candle: {cb_err}", flush=True)
+
+                    # Após 18:25, verifica se DAT/HOR/NEG realmente avançaram (evita barras fantasmas à noite)
+                    if now_naive.time() >= dt_time(18, 25):
+                        snap_chk = DDEMarketSnapshot.from_raw_dict(
+                            {
+                                "ULT": val_str,
+                                "NEG": query_item_fast(f"{self.symbol}.NEG"),
+                                "DAT": query_item_fast(f"{self.symbol}.DAT"),
+                                "HOR": query_item_fast(f"{self.symbol}.HOR"),
+                            },
+                            timestamp=now_naive,
+                        )
+                        if not open_detector.is_fresh_market_activity(snap_chk):
+                            active_1m_candle = None
+                            current_minute_tag = None
+                            session_closed_for_day = True
+                            print(f"[DDE_LIGHT] ⏸️ Pregão encerrado (relógio B3 congelado). Pausando geração de barras até o próximo dia.", flush=True)
+                            time.sleep(2.0)
+                            continue
+                    else:
+                        # Mantém referência de HOR/NEG atualizada em baixa frequência (a cada 60s)
+                        t_mono = time.time()
+                        if t_mono - last_fresh_check_time >= 55.0:
+                            last_fresh_check_time = t_mono
+                            snap_ref = DDEMarketSnapshot.from_raw_dict(
+                                {
+                                    "ULT": val_str,
+                                    "NEG": query_item_fast(f"{self.symbol}.NEG"),
+                                    "DAT": query_item_fast(f"{self.symbol}.DAT"),
+                                    "HOR": query_item_fast(f"{self.symbol}.HOR"),
+                                },
+                                timestamp=now_naive,
+                            )
+                            open_detector.is_fresh_market_activity(snap_ref)
 
                     # Iniciar novo candle de 1m para o minuto atual
                     current_minute_tag = min_tag

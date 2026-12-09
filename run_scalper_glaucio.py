@@ -129,22 +129,24 @@ def run_replay(target_date_str: str, file_path: str):
     print(f"{ANSI_CYAN}{'='*88}{ANSI_RESET}\n")
 
 
-def run_live(symbol: str, open_time_str: str = "09:03", filter_trend: bool = True):
+def run_live(symbol: str, open_time_str: str = None, filter_trend: bool = True):
     """Executa ao vivo conectando-se ao Profit Pro via DDE com poller dedicado de baixa latência (< 50ms)."""
     from feeds.dde_feed import ProfitDDEFeed
 
-    # Parse do horário de abertura para sincronização determinística de barras
+    # Parse opcional do horário de abertura (quando None, auto-detecta fim real do leilão via DDE)
     parsed_open = None
-    try:
-        parts = [int(p) for p in open_time_str.split(":")]
-        parsed_open = dt_time(parts[0], parts[1])
-    except Exception:
-        parsed_open = dt_time(9, 3)
+    if open_time_str:
+        try:
+            parts = [int(p) for p in open_time_str.split(":")]
+            parsed_open = dt_time(parts[0], parts[1])
+        except Exception:
+            parsed_open = None
 
+    open_label = parsed_open.strftime('%H:%M') if parsed_open else "AUTO (pós-leilão DDE, fallback 09:03)"
     trend_mode_label = "ATIVO (Apenas a favor do dia)" if filter_trend else "LIVRE (Compras e Vendas permitidas)"
     print(f"\n{ANSI_GREEN}{'='*88}{ANSI_RESET}")
     print(f"{ANSI_BOLD}[ScalperGlaucio] - MODO LIVE ATIVO: NELOGICA PROFIT PRO (POLLER LEVE DEDICADO){ANSI_RESET}")
-    print(f"{ANSI_GREEN}Ativo: {symbol} | Gaps >= 5 pts | Alvo: +100 pts | Stop: -150 pts | Filtro Tendência: {trend_mode_label} | Abertura: {parsed_open.strftime('%H:%M')}{ANSI_RESET}")
+    print(f"{ANSI_GREEN}Ativo: {symbol} | Gaps >= 5 pts | Alvo: +100 pts | Stop: -150 pts | Filtro Tendência: {trend_mode_label} | Abertura: {open_label}{ANSI_RESET}")
     print(f"{ANSI_GREEN}{'='*88}{ANSI_RESET}\n")
 
     scalper = ScalperGlaucio(
@@ -171,6 +173,9 @@ def run_live(symbol: str, open_time_str: str = "09:03", filter_trend: bool = Tru
         try:
             tf = str(candle.timeframe).lower()
             if tf in ("1", "1m"):
+                # Sincroniza horário real pós-leilão detectado via DDE (se não houve --open-time manual)
+                if parsed_open is None and feed.actual_market_open is not None and scalper.market_open_time is None:
+                    scalper.market_open_time = feed.actual_market_open
                 ts = getattr(candle, "open_time", getattr(candle, "close_time", datetime.now()))
                 sigs = scalper.on_candle_closed(
                     timestamp=ts,
@@ -226,7 +231,7 @@ def main():
     parser.add_argument("--date", type=str, default="2026-11-23", help="Data do replay (YYYY-MM-DD)")
     parser.add_argument("--file", type=str, default="C:/Users/glaci/Downloads/1.imagens/winz26_ohlcv_atual.xlsx", help="Caminho do arquivo Excel")
     parser.add_argument("--symbol", type=str, default=None, help="Ticker do contrato (ex: WINZ26)")
-    parser.add_argument("--open-time", type=str, default="09:03", help="Horário da primeira barra negociada pós-leilão (padrão 09:03)")
+    parser.add_argument("--open-time", type=str, default=None, help="Horário manual da 1ª barra pós-leilão (ex: 09:03). Omita para auto-detectar via DDE.")
     parser.add_argument("--no-filter-trend", action="store_true", help="Desativa o filtro de tendência do dia, permitindo compras e vendas em qualquer FVG")
 
     args = parser.parse_args()
@@ -236,7 +241,7 @@ def main():
         from run_scalper_glaucio_dll import main as dll_main
         dll_main(
             symbol=symbol,
-            open_time_str=args.open_time,
+            open_time_str=args.open_time or "09:03",
             dll_path=args.dll_path,
             no_filter_trend=args.no_filter_trend,
             skip_auth=args.skip_auth,

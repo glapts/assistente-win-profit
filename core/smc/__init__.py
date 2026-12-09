@@ -15,6 +15,21 @@ from core.smc.scalper_glaucio import (
     CandleM1,
     FVGZone
 )
+from core.smc.b3_opening_drive import (
+    VALIDATED_DDE_TAGS,
+    WHALE_OPEN_DDE_TAGS,
+    DDEMarketSnapshot,
+    OpeningCandle,
+    OpeningFlowSnapshot,
+    OpeningZoneRef,
+    OpeningDriveAlert,
+    PostAuctionOpenDetector,
+    OpeningCandleTracker,
+    OpeningDriveDecisionEngine,
+    compute_zones_snapshot_meta,
+    append_opening_alert_json,
+    build_auction_radar_summary,
+)
 
 __all__ = [
     "DynamicRangeManager",
@@ -24,5 +39,18 @@ __all__ = [
     "ScalperGlaucio",
     "ScalperSignal",
     "CandleM1",
-    "FVGZone"
+    "FVGZone",
+    "VALIDATED_DDE_TAGS",
+    "WHALE_OPEN_DDE_TAGS",
+    "DDEMarketSnapshot",
+    "OpeningCandle",
+    "OpeningFlowSnapshot",
+    "OpeningZoneRef",
+    "OpeningDriveAlert",
+    "PostAuctionOpenDetector",
+    "OpeningCandleTracker",
+    "OpeningDriveDecisionEngine",
+    "compute_zones_snapshot_meta",
+    "append_opening_alert_json",
+    "build_auction_radar_summary",
 ]
