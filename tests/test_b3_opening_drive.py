@@ -239,18 +239,20 @@ class TestB3OpeningDrive(unittest.TestCase):
             timestamp=datetime(2026, 12, 8, 9, 3, 45), dat=date(2026, 12, 8), hor=dtime(9, 3, 45),
             ult=168790.0, agrvolc=200.0, agrvolv=1900.0, agrnegc=90, agrnegv=190, qul=300.0,
         ))
-        # Virada p/ 09:04 fecha 1m C1
+        # Virada p/ 09:04 fecha 1m C1 e também 2m C1 (grid 09:02–09:04 do Profit)
         cl_1 = trk.update_snapshot(DDEMarketSnapshot(
             timestamp=datetime(2026, 12, 8, 9, 4, 2), dat=date(2026, 12, 8), hor=dtime(9, 4, 2),
             ult=168850.0, agrvolc=300.0, agrvolv=2100.0, agrnegc=120, agrnegv=220,
         ))
-        self.assertEqual(len(cl_1), 1)
-        self.assertEqual(cl_1[0].timeframe, 1)
-        self.assertEqual(cl_1[0].open, 169200.0)
-        self.assertEqual(cl_1[0].close, 168790.0)
-        self.assertEqual(cl_1[0].max_qul, 300.0)
-        self.assertGreaterEqual(cl_1[0].sell_vol, 1000.0)
-        self.assertAlmostEqual(cl_1[0].avg_sell_ticket, 10.0)
+        c1_1m_list = [c for c in cl_1 if c.timeframe == 1]
+        c1_2m_list = [c for c in cl_1 if c.timeframe == 2]
+        self.assertEqual(len(c1_1m_list), 1)
+        self.assertEqual(len(c1_2m_list), 1)
+        self.assertEqual(c1_1m_list[0].open, 169200.0)
+        self.assertEqual(c1_1m_list[0].close, 168790.0)
+        self.assertEqual(c1_1m_list[0].max_qul, 300.0)
+        self.assertGreaterEqual(c1_1m_list[0].sell_vol, 1000.0)
+        self.assertAlmostEqual(c1_1m_list[0].avg_sell_ticket, 10.0)
 
         # Virada p/ 09:05 fecha 5m C1
         cl_5 = trk.update_snapshot(DDEMarketSnapshot(
@@ -417,10 +419,12 @@ class TestB3OpeningDrive(unittest.TestCase):
         self.assertTrue(b_ny)
 
         # Integração end-to-end via WhaleNYMonitor (híbrido DDE + F8 + gravação atômica isolada)
+        log_2m_path = os.path.join(self._tmp_dir.name, "sinais_2m_test.json")
         mon = WhaleNYMonitor(
             zones_json_path=self.zones_path,
             enable_b3_open=True,
             opening_log_path=self.log_path,
+            opening_2m_log_path=log_2m_path,
         )
         mon.opening_engine.register_zones_snapshot(self.zones_path, ref_time=datetime(2026, 12, 8, 8, 50))
         mon._latest_f8_cluster = WhaleCluster(
@@ -467,6 +471,120 @@ class TestB3OpeningDrive(unittest.TestCase):
         conflict_tape = "09:06:10.100\tMorgan\t168.800*\t500\tBTG\tVendedor\n"
         f8_alerts = mon.process_text_payload(conflict_tape, ref_date=datetime(2026, 12, 8, 9, 6, 12), check_staleness=False)
         self.assertEqual(len(f8_alerts), 0)
+
+    def test_12_radar_2m_wick_lower_reproduces_08dec_and_isolates_post_low_flow(self):
+        """
+        Reproduz 08/12 (O:169.200 H:169.200 L:168.530 C:168.770, GAP -340 vs FEC 169.540):
+        Mesmo com o candle inteiro tendo mais venda (queda inicial), o fluxo APÓS
+        a mínima 168.530 (reação do pavio) é 82% compra com ticket 8,9 cts -> FORCA_FORTE LONG.
+        Nunca consome cota 1/1 do 5m e grava em arquivo JSON separado.
+        """
+        log_2m = os.path.join(self._tmp_dir.name, "radar_2m_08dec.json")
+        mon = WhaleNYMonitor(
+            zones_json_path=self.zones_path,
+            enable_b3_open=True,
+            opening_log_path=self.log_path,
+            opening_2m_log_path=log_2m,
+        )
+        # Pré-mercado 08:50 (snapshot pré-08:55 + fechamento D-1 169.540)
+        mon.ingest_opening_snapshot(DDEMarketSnapshot(
+            timestamp=datetime(2026, 12, 8, 8, 50), dat=date(2026, 12, 7), hor=dtime(18, 25),
+            ult=169540.0, fec=169540.0, neg=6593120,
+            agrvolc=7000000.0, agrvolv=7000000.0, agrnegc=2200000, agrnegv=2200000,
+        ), emit_console=False, persist=True)
+
+        # 09:03:05 abre em 169.200, cai para 168.900 (venda forte)
+        mon.ingest_opening_snapshot(DDEMarketSnapshot(
+            timestamp=datetime(2026, 12, 8, 9, 3, 5), dat=date(2026, 12, 8), hor=dtime(9, 3, 5),
+            ult=168900.0, abe=169200.0, fec=169540.0, neg=500, flei="-",
+            agrvolc=100.0, agrvolv=1200.0, agrnegc=40, agrnegv=300,
+        ), emit_console=False, persist=True)
+        # 09:03:20 marca nova mínima 168.530 (zera contador pós-mínima!)
+        mon.ingest_opening_snapshot(DDEMarketSnapshot(
+            timestamp=datetime(2026, 12, 8, 9, 3, 20), dat=date(2026, 12, 8), hor=dtime(9, 3, 20),
+            ult=168530.0, abe=169200.0, fec=169540.0, neg=1800, flei="-",
+            agrvolc=150.0, agrvolv=3000.0, agrnegc=60, agrnegv=750,
+        ), emit_console=False, persist=True)
+        # 09:03:45 e 09:03:58 reage comprando até 168.770 (+1600C / +350V, +180NC / +140NV)
+        mon.ingest_opening_snapshot(DDEMarketSnapshot(
+            timestamp=datetime(2026, 12, 8, 9, 3, 45), dat=date(2026, 12, 8), hor=dtime(9, 3, 45),
+            ult=168680.0, abe=169200.0, fec=169540.0, neg=2400, flei="-",
+            agrvolc=1050.0, agrvolv=3200.0, agrnegc=160, agrnegv=830,
+        ), emit_console=False, persist=True)
+        mon.ingest_opening_snapshot(DDEMarketSnapshot(
+            timestamp=datetime(2026, 12, 8, 9, 3, 58), dat=date(2026, 12, 8), hor=dtime(9, 3, 58),
+            ult=168770.0, abe=169200.0, fec=169540.0, neg=2800, flei="-",
+            agrvolc=1750.0, agrvolv=3350.0, agrnegc=240, agrnegv=890,
+        ), emit_console=False, persist=True)
+
+        # 09:04:00 abre o 2º candle de 2m em 168.780 -> dispara RADAR_2M_WICK LONG!
+        out = mon.ingest_opening_snapshot(DDEMarketSnapshot(
+            timestamp=datetime(2026, 12, 8, 9, 4, 0), dat=date(2026, 12, 8), hor=dtime(9, 4, 0),
+            ult=168780.0, abe=169200.0, fec=169540.0, neg=2850, flei="-",
+            agrvolc=1800.0, agrvolv=3360.0, agrnegc=250, agrnegv=895,
+        ), emit_console=False, persist=True)
+
+        radars_2m = [a for a in out if a.state == "RADAR_2M_WICK"]
+        self.assertEqual(len(radars_2m), 1)
+        r = radars_2m[0]
+        self.assertEqual(r.direction, "LONG")
+        self.assertFalse(r.is_executable)
+        self.assertEqual(r.entry_price, 168780.0)
+        self.assertEqual(r.candle_anatomy["wick_quality"], "FORCA_FORTE")
+        self.assertEqual(r.candle_anatomy["gap_relation"], "FECHANDO_GAP")
+        self.assertEqual(r.candle_anatomy["gap_pts"], -340.0)
+        self.assertGreater(r.candle_anatomy["wick_reaction_pct"], 80.0)
+        self.assertAlmostEqual(r.candle_anatomy["wick_avg_ticket"], 1600.0 / 180.0, places=1)
+        # Modo RADAR NÃO consome cota 1/1 nem cria supressão!
+        self.assertEqual(mon.opening_engine.opening_signals_emitted, 0)
+        sup, _ = mon.opening_engine.is_suppressed_opposite(168780.0, "SHORT", datetime(2026, 12, 8, 9, 4, 10))
+        self.assertFalse(sup)
+        # Gravado no arquivo separado do 2m (e não poluiu o arquivo do 5m)
+        self.assertTrue(os.path.exists(log_2m))
+        saved_2m = json.load(open(log_2m, encoding="utf-8"))
+        self.assertEqual(saved_2m["alerts"][0]["state"], "RADAR_2M_WICK")
+
+    def test_13_radar_2m_wick_upper_short_and_no_wick_rejection(self):
+        eng = OpeningDriveDecisionEngine()
+        # Pavio superior dominante (50%) em gap de alta (+300 pts -> FECHANDO_GAP SHORT)
+        c_up = OpeningCandle(
+            timeframe=2, slot_index=1,
+            open_time=datetime(2026, 12, 9, 9, 0), close_time=datetime(2026, 12, 9, 9, 2),
+            open=168400.0, high=168800.0, low=168300.0, close=168550.0,
+            high_wick_buy_vol=300.0, high_wick_sell_vol=1200.0,
+            high_wick_buy_trades=100, high_wick_sell_trades=150,
+            prev_close_fec=168100.0, is_closed=True,
+        )
+        al = eng.evaluate_2m_c1(c_up, self.zones, now=datetime(2026, 12, 9, 9, 2))
+        self.assertIsNotNone(al)
+        self.assertEqual(al.state, "RADAR_2M_WICK")
+        self.assertEqual(al.direction, "SHORT")
+        self.assertFalse(al.is_executable)
+        self.assertEqual(al.candle_anatomy["gap_relation"], "FECHANDO_GAP")
+        self.assertEqual(al.candle_anatomy["wick_quality"], "FORCA_FORTE")
+
+        # Candle sem pavio dominante (marubozu) -> None
+        c_full = OpeningCandle(
+            timeframe=2, slot_index=1,
+            open_time=datetime(2026, 12, 9, 9, 0), close_time=datetime(2026, 12, 9, 9, 2),
+            open=168400.0, high=168410.0, low=167900.0, close=167920.0,
+            prev_close_fec=168100.0, is_closed=True,
+        )
+        self.assertIsNone(eng.evaluate_2m_c1(c_full, self.zones, now=datetime(2026, 12, 9, 9, 2)))
+
+        # Pavio fraco (<60% reação) a favor do GAP -> ainda exibe RADAR, mas com avisos claros!
+        c_weak = OpeningCandle(
+            timeframe=2, slot_index=1,
+            open_time=datetime(2026, 12, 9, 9, 0), close_time=datetime(2026, 12, 9, 9, 2),
+            open=167800.0, high=168100.0, low=167600.0, close=167750.0,
+            high_wick_buy_vol=600.0, high_wick_sell_vol=500.0,
+            prev_close_fec=168100.0, is_closed=True,
+        )
+        al_w = eng.evaluate_2m_c1(c_weak, self.zones, now=datetime(2026, 12, 9, 9, 2))
+        self.assertIsNotNone(al_w)
+        self.assertEqual(al_w.candle_anatomy["gap_relation"], "A_FAVOR_GAP")
+        self.assertEqual(al_w.candle_anatomy["wick_quality"], "FLUXO_FRACO_OU_MISTO")
+        self.assertGreaterEqual(len(al_w.warnings), 2)
 
 
 if __name__ == "__main__":

@@ -235,8 +235,8 @@ class DDEMarketSnapshot:
 
 @dataclass
 class OpeningCandle:
-    """Candle real de abertura (1m ou 5m) com anatomia e fluxo incremental DDE."""
-    timeframe: int                # 1 ou 5
+    """Candle real de abertura (1m, 2m ou 5m) com anatomia e fluxo incremental DDE."""
+    timeframe: int                # 1, 2 ou 5
     slot_index: int               # 1 = C1, 2 = C2
     open_time: datetime
     close_time: datetime
@@ -254,6 +254,16 @@ class OpeningCandle:
     vwap_med: Optional[float] = None
     vpj: Optional[float] = None
     is_closed: bool = False
+    # Sub-contadores de fluxo PÓS-EXTREMO (isolam a reação real dentro do pavio)
+    low_wick_buy_vol: float = 0.0
+    low_wick_sell_vol: float = 0.0
+    low_wick_buy_trades: int = 0
+    low_wick_sell_trades: int = 0
+    high_wick_buy_vol: float = 0.0
+    high_wick_sell_vol: float = 0.0
+    high_wick_buy_trades: int = 0
+    high_wick_sell_trades: int = 0
+    prev_close_fec: Optional[float] = None
 
     @property
     def range_pts(self) -> float:
@@ -324,6 +334,22 @@ class OpeningCandle:
         if self.sell_trades <= 0 or self.sell_vol <= 0:
             return None
         return self.sell_vol / self.sell_trades
+
+    def wick_reaction_stats(self, direction: str) -> Tuple[float, float, Optional[float], Optional[float]]:
+        """
+        Retorna (reaction_vol, opposite_vol, reaction_pct, reaction_avg_ticket)
+        acumulados EXCLUSIVAMENTE após o extremo que originou o pavio:
+          - direction == 'LONG'  -> fluxo após a mínima (reação do pavio inferior)
+          - direction == 'SHORT' -> fluxo após a máxima (reação do pavio superior)
+        """
+        if direction == "LONG":
+            rv, ov, rt = self.low_wick_buy_vol, self.low_wick_sell_vol, self.low_wick_buy_trades
+        else:
+            rv, ov, rt = self.high_wick_sell_vol, self.high_wick_buy_vol, self.high_wick_sell_trades
+        tot = rv + ov
+        pct = (rv / tot) if tot > 0 else None
+        avg_tk = (rv / rt) if (rt > 0 and rv > 0) else None
+        return rv, ov, pct, avg_tk
 
 
 @dataclass
@@ -790,12 +816,16 @@ class OpeningCandleTracker:
     def __init__(self):
         self.session_date: Optional[date] = None
         self.c1_1m: Optional[OpeningCandle] = None
+        self.c1_2m: Optional[OpeningCandle] = None
         self.c1_5m: Optional[OpeningCandle] = None
         self.c2_5m: Optional[OpeningCandle] = None
 
         self._active_1m: Optional[OpeningCandle] = None
         self._active_1m_bucket: Optional[int] = None
         self._1m_count: int = 0
+
+        self._active_2m: Optional[OpeningCandle] = None
+        self._active_2m_bucket: Optional[int] = None
 
         self._active_5m: Optional[OpeningCandle] = None
         self._active_5m_bucket: Optional[int] = None
@@ -809,11 +839,14 @@ class OpeningCandleTracker:
     def reset_for_day(self, d: date):
         self.session_date = d
         self.c1_1m = None
+        self.c1_2m = None
         self.c1_5m = None
         self.c2_5m = None
         self._active_1m = None
         self._active_1m_bucket = None
         self._1m_count = 0
+        self._active_2m = None
+        self._active_2m_bucket = None
         self._active_5m = None
         self._active_5m_bucket = None
         self._5m_count = 0
@@ -898,6 +931,7 @@ class OpeningCandleTracker:
         dc, dv, dnc, dnv = self._compute_flow_deltas(snap)
         qul = snap.qul or 0.0
         min_total = eff_dt.hour * 60 + eff_dt.minute
+        bucket_2m = (min_total // 2) * 2
         bucket_5m = (min_total // 5) * 5
 
         # --- 1m C1 ---
@@ -951,6 +985,101 @@ class OpeningCandleTracker:
                     c.vwap_med = snap.med
                 if snap.vpj is not None:
                     c.vpj = snap.vpj
+
+        # --- 2m C1 (alinhado ao grid do Profit: 09:00, 09:02, 09:04...) c/ fluxo pós-extremo ---
+        if self.c1_2m is None:
+            if self._active_2m is None:
+                o_p = true_open_price if (true_open_price and true_open_price > 0) else price
+                self._active_2m_bucket = bucket_2m
+                b2_open = datetime.combine(today, dtime(bucket_2m // 60, bucket_2m % 60))
+                lw_bv = dc if price > o_p else 0.0
+                lw_sv = dv if price > o_p else 0.0
+                lw_bt = dnc if price > o_p else 0
+                lw_st = dnv if price > o_p else 0
+                hw_bv = dc if price < o_p else 0.0
+                hw_sv = dv if price < o_p else 0.0
+                hw_bt = dnc if price < o_p else 0
+                hw_st = dnv if price < o_p else 0
+                self._active_2m = OpeningCandle(
+                    timeframe=2,
+                    slot_index=1,
+                    open_time=b2_open,
+                    close_time=eff_dt,
+                    open=o_p,
+                    high=max(o_p, price),
+                    low=min(o_p, price),
+                    close=price,
+                    buy_vol=dc,
+                    sell_vol=dv,
+                    buy_trades=dnc,
+                    sell_trades=dnv,
+                    max_qul=qul,
+                    spread_pts=snap.spread_pts,
+                    l1_buy_ratio=snap.l1_buy_ratio,
+                    vwap_med=snap.med,
+                    vpj=snap.vpj,
+                    is_closed=False,
+                    low_wick_buy_vol=lw_bv,
+                    low_wick_sell_vol=lw_sv,
+                    low_wick_buy_trades=lw_bt,
+                    low_wick_sell_trades=lw_st,
+                    high_wick_buy_vol=hw_bv,
+                    high_wick_sell_vol=hw_sv,
+                    high_wick_buy_trades=hw_bt,
+                    high_wick_sell_trades=hw_st,
+                    prev_close_fec=snap.fec,
+                )
+            elif bucket_2m > self._active_2m_bucket:
+                self._active_2m.is_closed = True
+                self._active_2m.close_time = datetime.combine(today, dtime(bucket_2m // 60, bucket_2m % 60))
+                self.c1_2m = self._active_2m
+                closed.append(self.c1_2m)
+                self._active_2m = None
+            else:
+                c2 = self._active_2m
+                # Se renovou mínima, zera contador da reação do pavio inferior; senão acumula a puxada de volta
+                if price < c2.low:
+                    c2.low = price
+                    c2.low_wick_buy_vol = 0.0
+                    c2.low_wick_sell_vol = 0.0
+                    c2.low_wick_buy_trades = 0
+                    c2.low_wick_sell_trades = 0
+                else:
+                    c2.low_wick_buy_vol += dc
+                    c2.low_wick_sell_vol += dv
+                    c2.low_wick_buy_trades += dnc
+                    c2.low_wick_sell_trades += dnv
+
+                # Se renovou máxima, zera contador da reação do pavio superior; senão acumula a rejeição
+                if price > c2.high:
+                    c2.high = price
+                    c2.high_wick_buy_vol = 0.0
+                    c2.high_wick_sell_vol = 0.0
+                    c2.high_wick_buy_trades = 0
+                    c2.high_wick_sell_trades = 0
+                else:
+                    c2.high_wick_buy_vol += dc
+                    c2.high_wick_sell_vol += dv
+                    c2.high_wick_buy_trades += dnc
+                    c2.high_wick_sell_trades += dnv
+
+                c2.close = price
+                c2.close_time = eff_dt
+                c2.buy_vol += dc
+                c2.sell_vol += dv
+                c2.buy_trades += dnc
+                c2.sell_trades += dnv
+                c2.max_qul = max(c2.max_qul, qul)
+                if snap.spread_pts is not None:
+                    c2.spread_pts = snap.spread_pts
+                if snap.l1_buy_ratio is not None:
+                    c2.l1_buy_ratio = snap.l1_buy_ratio
+                if snap.med is not None:
+                    c2.vwap_med = snap.med
+                if snap.vpj is not None:
+                    c2.vpj = snap.vpj
+                if snap.fec is not None and c2.prev_close_fec is None:
+                    c2.prev_close_fec = snap.fec
 
         # --- 5m C1 e C2 ---
         if self.c2_5m is None:
@@ -1078,6 +1207,48 @@ class OpeningCandleTracker:
                 is_closed=True,
             )
             closed.append(self.c1_1m)
+
+        # 2m C1 (alinhado ao grid do Profit: 09:00, 09:02, 09:04...)
+        if self.c1_2m is None:
+            min_total_2 = bar_time.hour * 60 + bar_time.minute
+            bucket_2m = (min_total_2 // 2) * 2
+            if self._active_2m is None:
+                self._active_2m_bucket = bucket_2m
+                b2_open = datetime.combine(today, dtime(bucket_2m // 60, bucket_2m % 60))
+                self._active_2m = OpeningCandle(
+                    timeframe=2,
+                    slot_index=1,
+                    open_time=b2_open,
+                    close_time=bar_time + timedelta(minutes=1),
+                    open=open_p,
+                    high=high_p,
+                    low=low_p,
+                    close=close_p,
+                    buy_vol=buy_vol,
+                    sell_vol=sell_vol,
+                    buy_trades=buy_trades,
+                    sell_trades=sell_trades,
+                    vwap_med=vwap_med,
+                    is_closed=False,
+                )
+            elif bucket_2m > self._active_2m_bucket:
+                self._active_2m.is_closed = True
+                self._active_2m.close_time = datetime.combine(today, dtime(bucket_2m // 60, bucket_2m % 60))
+                self.c1_2m = self._active_2m
+                closed.append(self.c1_2m)
+                self._active_2m = None
+            else:
+                c2 = self._active_2m
+                c2.high = max(c2.high, high_p)
+                c2.low = min(c2.low, low_p)
+                c2.close = close_p
+                c2.close_time = bar_time + timedelta(minutes=1)
+                c2.buy_vol += buy_vol
+                c2.sell_vol += sell_vol
+                c2.buy_trades += buy_trades
+                c2.sell_trades += sell_trades
+                if vwap_med is not None:
+                    c2.vwap_med = vwap_med
 
         # 5m C1 e C2 (alinhados ao grid B3 de 5m)
         if self.c2_5m is None:
@@ -1579,6 +1750,169 @@ class OpeningDriveDecisionEngine:
             flow_source=fl.source,
             candle_anatomy=self._anatomy_dict(candle),
             reasons=reasons,
+            niveis_hash=self.snapshot_meta.get("sha256") if self.snapshot_meta else None,
+            niveis_pre_0855=self.snapshot_meta.get("is_pre_0855") if self.snapshot_meta else None,
+        )
+        self.emitted_alerts.append(alert)
+        return alert
+
+    def evaluate_2m_c1(
+        self,
+        candle: OpeningCandle,
+        raw_zones: Sequence[Any],
+        flow: Optional[OpeningFlowSnapshot] = None,
+        prev_close_fec: Optional[float] = None,
+        next_open_price: Optional[float] = None,
+        now: Optional[datetime] = None,
+        min_wick_ratio: float = 0.30,
+        dominance_mult: float = 1.2,
+        min_range_pts: float = 100.0,
+        min_reaction_pct: float = 0.60,
+        min_gap_pts: float = 150.0,
+    ) -> Optional[OpeningDriveAlert]:
+        """
+        Modo RADAR para o 1º candle de 2 minutos (abertura do 2º candle de 2m).
+        Detecta pavio dominante de rejeição compradora (LONG) ou vendedora (SHORT),
+        lê a força real da reação *dentro* do pavio (pós-extremo via DDE e/ou F8)
+        e classifica relação com o GAP (FECHANDO_GAP vs. A_FAVOR_GAP).
+
+        SEMPRE retorna is_executable=False (não consome a cota 1/1 da abertura e
+        não suprime alertas do 5m C1/C2 nem do F8).
+        """
+        ref_t = now or candle.close_time
+        self._ensure_day(ref_t)
+        if not self.is_in_opening_window(ref_t):
+            return None
+        if candle.range_pts < min_range_pts:
+            return None
+
+        lo_r = candle.lower_wick_ratio
+        up_r = candle.upper_wick_ratio
+        if lo_r >= min_wick_ratio and lo_r > (up_r * dominance_mult):
+            direction = "LONG"
+            wick_pct = lo_r
+            wick_pts = candle.lower_wick_pts
+            wick_label = "inferior (defesa compradora)"
+        elif up_r >= min_wick_ratio and up_r > (lo_r * dominance_mult):
+            direction = "SHORT"
+            wick_pct = up_r
+            wick_pts = candle.upper_wick_pts
+            wick_label = "superior (defesa vendedora)"
+        else:
+            return None
+
+        fl = flow or OpeningFlowSnapshot.from_candle_and_cluster(candle, now=ref_t)
+        fec = prev_close_fec if (prev_close_fec and prev_close_fec > 0) else candle.prev_close_fec
+        gap_pts: Optional[float] = None
+        gap_relation = "SEM_REF_GAP"
+        if fec and fec > 0:
+            gap_pts = round(candle.open - fec, 2)
+            if abs(gap_pts) < min_gap_pts:
+                gap_relation = "GAP_PEQUENO"
+            else:
+                gap_dir = "LONG" if gap_pts > 0 else "SHORT"
+                gap_relation = "FECHANDO_GAP" if direction != gap_dir else "A_FAVOR_GAP"
+
+        # Fluxo isolado na reação pós-extremo (dentro do pavio)
+        rv, ov, r_pct, r_tk = candle.wick_reaction_stats(direction)
+        expected_f8 = "COMPRA" if direction == "LONG" else "VENDA"
+        f8_aligned = fl.has_valid_cluster() and fl.cluster_side == expected_f8
+        tk_mult = (r_tk / fl.baseline_ticket) if (r_tk and fl.baseline_ticket > 0) else None
+
+        dde_confirmed = (r_pct is not None and (rv + ov) > 0 and r_pct >= min_reaction_pct)
+        if (dde_confirmed or f8_aligned) and gap_relation == "FECHANDO_GAP":
+            quality_tag = "FORCA_FORTE"
+        elif dde_confirmed or f8_aligned:
+            quality_tag = "FORCA_CONFIRMADA"
+        elif r_pct is not None and (rv + ov) > 0:
+            quality_tag = "FLUXO_FRACO_OU_MISTO"
+        else:
+            quality_tag = "SEM_DADOS_FLUXO"
+
+        entry = next_open_price if (next_open_price and next_open_price > 0) else candle.close
+        sl = (entry - self.stop_pts) if direction == "LONG" else (entry + self.stop_pts)
+        tp = (entry + self.target_pts) if direction == "LONG" else (entry - self.target_pts)
+        partial_200 = (entry + 200.0) if direction == "LONG" else (entry - 200.0)
+
+        zones = [OpeningZoneRef.coerce(z) for z in raw_zones]
+        extreme_price = candle.low if direction == "LONG" else candle.high
+        near = self._find_nearest_zone(extreme_price, zones, max_dist=250.0)
+        z_id = near[0].zone_id if near else "SEM_ZONA_PROXIMA"
+        z_bounds = (near[0].bottom, near[0].top) if near else (candle.low, candle.high)
+
+        reasons = [
+            f"Pavio {wick_label}: {wick_pts:.0f} pts ({wick_pct*100:.0f}% do candle de {candle.range_pts:.0f} pts)",
+            f"Gatilho ref. na abertura do 2º candle de 2m: {entry:,.0f} | Parcial +200 ({partial_200:,.0f}) | Alvo +400 ({tp:,.0f}) | Stop -250 ({sl:,.0f})".replace(",", "."),
+        ]
+        if r_pct is not None and (rv + ov) > 0:
+            side_txt = "COMPRA" if direction == "LONG" else "VENDA"
+            tk_txt = f" | Ticket médio {r_tk:.1f} cts ({tk_mult:.1f}x)" if (r_tk and tk_mult) else ""
+            reasons.append(f"Fluxo DENTRO do pavio (pós-extremo): {r_pct*100:.0f}% {side_txt} ({rv:.0f} vs {ov:.0f} cts){tk_txt} [{quality_tag}]")
+        else:
+            reasons.append(f"Fluxo pós-extremo DDE indisponível neste fechamento [{quality_tag}]")
+
+        if f8_aligned:
+            reasons.append(f"Cluster F8 alinhado: {fl.broker} ({fl.tier}) {fl.cluster_qty} cts {fl.cluster_side}")
+
+        if gap_pts is not None:
+            gap_badge = "FECHANDO GAP ✅ (hist. 54,2%)" if gap_relation == "FECHANDO_GAP" else (
+                "A FAVOR DO GAP ⚠️ (hist. 36,7%)" if gap_relation == "A_FAVOR_GAP" else "GAP pequeno (<150 pts)"
+            )
+            reasons.append(f"GAP de abertura: {gap_pts:+.0f} pts → {gap_badge}")
+
+        if near:
+            reasons.append(f"Extremo do pavio próximo à zona {near[0].zone_id} (dist={near[1]:.0f} pts)")
+
+        warnings: List[str] = []
+        if quality_tag == "FLUXO_FRACO_OU_MISTO":
+            warnings.append(f"Reação no pavio abaixo de {min_reaction_pct*100:.0f}% — cautela antes de clicar!")
+        if gap_relation == "A_FAVOR_GAP":
+            warnings.append("Pavio a favor do GAP teve WR histórico de 36,7% em 2026 (abaixo do breakeven 38,5%).")
+        if fl.spread_pts is not None and fl.spread_pts > self.max_spread_warn_pts:
+            warnings.append(f"Spread largo ({fl.spread_pts:.0f} pts) — risco de slippage na abertura do 2m #2.")
+
+        anatomy = self._anatomy_dict(candle)
+        anatomy.update({
+            "wick_side": "LOWER" if direction == "LONG" else "UPPER",
+            "wick_pts": round(wick_pts, 2),
+            "wick_ratio": round(wick_pct, 3),
+            "wick_reaction_vol": round(rv, 1),
+            "wick_opposite_vol": round(ov, 1),
+            "wick_reaction_pct": round(r_pct * 100.0, 1) if r_pct is not None else None,
+            "wick_avg_ticket": round(r_tk, 2) if r_tk is not None else None,
+            "wick_quality": quality_tag,
+            "gap_pts": gap_pts,
+            "gap_relation": gap_relation,
+            "partial_200_price": round(partial_200, 2),
+        })
+
+        # Pontuação informativa (não é corte de execução no modo RADAR)
+        bd = {
+            "pavio_dominante": 30,
+            "fluxo_pavio": 35 if (dde_confirmed and f8_aligned) else (30 if (dde_confirmed or f8_aligned) else 0),
+            "gap_fechamento": 20 if gap_relation == "FECHANDO_GAP" else (10 if gap_relation == "GAP_PEQUENO" else 0),
+            "zona_60m": 15 if near else 0,
+        }
+        alert = OpeningDriveAlert(
+            alert_id=f"RADAR_2M_{ref_t.strftime('%Y%m%d_%H%M%S')}",
+            timestamp=ref_t,
+            state="RADAR_2M_WICK",
+            direction=direction,
+            is_executable=False,
+            timeframe=2,
+            candle_slot=1,
+            entry_price=entry,
+            stop_loss=sl,
+            take_profit=tp,
+            suggested_size_pct=self.suggested_size_pct,
+            score=min(100, sum(bd.values())),
+            score_breakdown=bd,
+            zone_id=z_id,
+            zone_bounds=z_bounds,
+            flow_source=fl.source,
+            candle_anatomy=anatomy,
+            reasons=reasons,
+            warnings=warnings,
             niveis_hash=self.snapshot_meta.get("sha256") if self.snapshot_meta else None,
             niveis_pre_0855=self.snapshot_meta.get("is_pre_0855") if self.snapshot_meta else None,
         )

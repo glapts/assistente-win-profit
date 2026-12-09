@@ -900,6 +900,25 @@ class VisualConsoleRenderer:
             print(f"{ANSI_BOLD}{ANSI_YELLOW}└{'─' * 76}┘{ANSI_RESET}\n", flush=True)
             return
 
+        if alert.state == "RADAR_2M_WICK":
+            anat = alert.candle_anatomy
+            qual = anat.get("wick_quality", "N/D")
+            dir_col = ANSI_GREEN if alert.direction == "LONG" else ANSI_RED
+            print(
+                f"\n{ANSI_BOLD}{ANSI_YELLOW}┌─ 📡 RADAR 2M PAVIO — {dir_col}{alert.direction}{ANSI_YELLOW} na abertura do 2º candle 2m "
+                f"| {alert.timestamp.strftime('%H:%M:%S')} | Score Ref: {alert.score}/100 [{qual}] ─┐{ANSI_RESET}"
+            )
+            print(
+                f"  {ANSI_BOLD}1º Candle 2m:{ANSI_RESET} O:{fmt_dot(anat['open'])} H:{fmt_dot(anat['high'])} "
+                f"L:{fmt_dot(anat['low'])} C:{fmt_dot(anat['close'])} | {ANSI_DIM}(MODO RADAR — não trava o 5m nem consome cota 1/1){ANSI_RESET}"
+            )
+            for r in alert.reasons:
+                print(f"  {ANSI_YELLOW}•{ANSI_RESET} {r}")
+            for w in alert.warnings:
+                print(f"  {ANSI_RED}⚠️{ANSI_RESET} {w}")
+            print(f"{ANSI_BOLD}{ANSI_YELLOW}└{'─' * 78}┘{ANSI_RESET}\n", flush=True)
+            return
+
         if alert.state == "EXHAUSTION_WARNING":
             print(
                 f"\n{ANSI_BOLD}{ANSI_MAGENTA}⚠️ [EXAUSTÃO ABERTURA 5M C{alert.candle_slot} — ENTRADA BLOQUEADA]{ANSI_RESET} "
@@ -974,6 +993,7 @@ class WhaleNYMonitor:
         enable_b3_open: bool = True,
         symbol: Optional[str] = None,
         opening_log_path: Optional[str] = "data/sinais_whale_abertura.json",
+        opening_2m_log_path: Optional[str] = "data/sinais_whale_2m_wick.json",
         require_f8_open: bool = False,
     ):
         self.mode = mode
@@ -989,6 +1009,14 @@ class WhaleNYMonitor:
             )
         else:
             self.opening_log_path = None
+        if opening_2m_log_path:
+            self.opening_2m_log_path = (
+                opening_2m_log_path
+                if os.path.isabs(opening_2m_log_path)
+                else os.path.abspath(os.path.join(BASE_DIR, opening_2m_log_path))
+            )
+        else:
+            self.opening_2m_log_path = None
 
         self.zones_mgr = SMCZonesManager(json_path=zones_json_path)
         self.aggregator = WhaleClusterAggregator(window_seconds=3.0)
@@ -1144,6 +1172,16 @@ class WhaleNYMonitor:
                         flow=flow,
                         now=candle.close_time,
                     )
+                elif candle.timeframe == 2 and candle.slot_index == 1:
+                    prev_fec = snap.fec or self.opening_detector.prev_fec or self.opening_detector.prev_ult
+                    alert = self.opening_engine.evaluate_2m_c1(
+                        candle=candle,
+                        raw_zones=self.zones_mgr.zones,
+                        flow=flow,
+                        prev_close_fec=prev_fec,
+                        next_open_price=snap.ult,
+                        now=candle.close_time,
+                    )
                 elif candle.timeframe == 5 and candle.slot_index in (1, 2):
                     cand_dir = "LONG" if candle.direction == "BULLISH" else "SHORT"
                     m_pts, m_desc = self.cross_market.evaluate_alignment(cand_dir) if candle.direction != "DOJI" else (0, "")
@@ -1164,12 +1202,18 @@ class WhaleNYMonitor:
                     emitted.append(alert)
                     if emit_console:
                         VisualConsoleRenderer.print_opening_alert(alert)
-                    if persist and self.opening_log_path:
-                        append_opening_alert_json(
-                            self.opening_log_path,
-                            alert,
-                            snapshot_meta=self.opening_engine.snapshot_meta,
+                    if persist:
+                        target_log = (
+                            self.opening_2m_log_path
+                            if alert.state == "RADAR_2M_WICK"
+                            else self.opening_log_path
                         )
+                        if target_log:
+                            append_opening_alert_json(
+                                target_log,
+                                alert,
+                                snapshot_meta=self.opening_engine.snapshot_meta,
+                            )
 
         return emitted
 
@@ -1410,7 +1454,7 @@ class WhaleNYMonitor:
         print(f" {ANSI_BOLD}Instrução Manual :{ANSI_RESET} Selecione negócios na aba 'Ordem Original' e tecle F8 ou Ctrl+C.")
         print(f" {ANSI_BOLD}Filtro Anti-Atraso :{ANSI_RESET} Bloqueio automático de trades com mais de 3 minutos de defasagem.")
         print(f" {ANSI_BOLD}Zonas Mapeadas   :{ANSI_RESET} {len(self.zones_mgr.zones)} zonas SMC carregadas de data/niveis_60m.json")
-        b3_status = f"ATIVO ({self.symbol} | Radar 1m + Ignição/Defesa 5m | Máx 1 sinal | 50% mão)" if self.enable_b3_open else "DESATIVADO (--no-b3-open)"
+        b3_status = f"ATIVO ({self.symbol} | Radar 1m + Radar 2m Pavio + Ignição/Defesa 5m | Máx 1 sinal | 50% mão)" if self.enable_b3_open else "DESATIVADO (--no-b3-open)"
         print(f" {ANSI_BOLD}Abertura B3 09h  :{ANSI_RESET} {b3_status}")
         print(f" {ANSI_BOLD}Abertura NY      :{ANSI_RESET} 11h30 BRT (Trava de leilão 11:30–11:33 / Fluxo livre 11:33–12:30)")
         print(f"{ANSI_CYAN}{'─' * 80}{ANSI_RESET}\n")
