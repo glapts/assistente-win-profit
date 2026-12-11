@@ -19,7 +19,8 @@ backups/
 *.tar.gz
 *.7z
 
-# Large Logs and Rotated Files
+# Large Logs, Tape Dumps and Rotated Files
+data/tape/
 data/logs_antigos/
 data/*.log
 data/*.log.*
