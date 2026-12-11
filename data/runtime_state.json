@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-08T23:02:48.745858",
-  "state_version": 2854,
+  "timestamp": "2026-12-11T07:55:00.000000",
+  "state_version": 0,
   "ttl_seconds": 120.0,
   "data_quality": "INTEGRITY_OK",
   "execution_mode": "COPILOT",
@@ -8,7 +8,7 @@
   "allowed_direction": "BOTH",
   "min_fvg_timeframe": 15,
   "risk_mode": "NORMAL",
-  "confidence_score": 0.76,
+  "confidence_score": 0.5,
   "circuit_breaker": {
     "daily_stops_count": 0,
     "max_daily_stops": 2,
@@ -16,15 +16,15 @@
   },
   "macro_regime": {
     "status": "NEUTRAL",
-    "sp500_bias": "BULLISH",
+    "sp500_bias": "NEUTRAL",
     "di_curve_bias": "STABLE",
-    "dxy_bias": "BULLISH",
+    "dxy_bias": "NEUTRAL",
     "event_lockout": false,
     "lockout_reason": null
   },
   "basket_regime": {
     "synthetic_ibov_alignment": "ALIGNED",
-    "vale3_petr4_status": "POSITIVE"
+    "vale3_petr4_status": "NEUTRAL"
   },
   "active_vetos": []
 }
